@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drafted</title>
+<meta name="claude:search" content="A pass-the-phone fantasy league game for a house party, like fantasy football where guests are priced players who score points for party drama. Managers draft secret five-player squads on a budget with a captain, a commissioner taps players and events to award points, and a live leaderboard ranks managers and the night's top scorers. Dark neon style, built for phones.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<!-- Motion: animate-css/animate.css (MIT) and the easing tokens of argyleink/open-props (MIT) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/open-props@1.7.23/easings.min.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffd400,#10144a);
+--card:light-dark(#fff,#1c2268);
+--ink:light-dark(#111,#fff);
+--soft:light-dark(#5b5240,#b9bfe8);
+--line:light-dark(#111,#05061a);
+--night:#0c0e2b;
+--pink:#ff2e88;--blue:light-dark(#2236ff,#7d8bff);--yel:#ffd400;--orange:#ff7a00;--green:#00b86b;--purple:#8b3dff;
+--good:light-dark(#0a7d3b,#5ee38f);
+/* Spring curves from argyleink/open-props (MIT); the fallbacks are used if its CSS has not loaded */
+--spring:var(--ease-spring-3,cubic-bezier(.2,1.5,.4,1));
+--springy:var(--ease-elastic-out-3,cubic-bezier(.2,1.9,.4,1));
+--animate-duration:.6s}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;
+background:radial-gradient(color-mix(in srgb,var(--ink) 10%,transparent) 1.3px,transparent 1.8px) 0 0/16px 16px,var(--bg);background-attachment:fixed;
+padding:0 env(safe-area-inset-right) calc(100px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:.01em}
+h1{font-size:clamp(34px,9vw,52px)}h2{font-size:30px;margin:4px 0 12px}h3{font-size:22px}
+main>h2{font-size:40px;margin:16px 0 8px;text-shadow:3px 3px 0 var(--pink)}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+/* Pressable buttons, after ekmas/neobrutalism-components (MIT): hard shadow that collapses on press */
+button{cursor:pointer;border:3px solid var(--line);background:var(--card);border-radius:14px;min-height:44px;padding:8px 14px;font-weight:800;
+box-shadow:4px 4px 0 var(--line);transition:transform .35s var(--spring),box-shadow .35s var(--spring),background .2s}
+button:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--line)}
+button:active:not(:disabled){transform:translate(4px,4px);box-shadow:0 0 0 var(--line);transition-duration:.06s}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,nav a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.pri{background:var(--pink);color:#fff;border-color:var(--line)}
+.big{width:100%;font-size:20px;min-height:60px;font-family:Anton,sans-serif;font-weight:400;letter-spacing:.03em;text-transform:uppercase}
+.big.pri{background:linear-gradient(100deg,var(--pink) 40%,#ff6fb0 50%,var(--pink) 60%) 0 0/300% 100%;animation:shine 3.2s linear infinite}
+@keyframes shine{to{background-position:-150% 0}}
+input,select{background:var(--card);border:3px solid var(--line);border-radius:12px;min-height:44px;padding:8px 10px;width:100%;transition:box-shadow .3s var(--spring)}
+input:focus,select:focus{box-shadow:4px 4px 0 var(--pink)}
+input[type=range]{border:0;padding:0;min-height:36px;background:none;accent-color:var(--pink);box-shadow:none}
+main{max-width:760px;margin:0 auto;padding:0 14px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;background:var(--night);color:#fff;border-bottom:3px solid var(--line);padding-top:env(safe-area-inset-top)}
+#lights{position:absolute;inset:0;pointer-events:none}
+#lights canvas{position:absolute!important;inset:0}
+.hero .in{position:relative;max-width:760px;margin:0 auto;padding:22px 14px 18px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.hero .in>div{flex:1}
+.hero h1{color:var(--yel);text-shadow:4px 4px 0 var(--pink);font-size:clamp(38px,11vw,60px);line-height:.92;text-transform:uppercase}
+.hero h1 span{display:block;color:#fff;text-shadow:4px 4px 0 var(--blue)}
+.hero .kick{font-weight:800;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#b9bfe8;margin-bottom:6px;display:flex;gap:6px;align-items:center}
+.hud{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+#snd{min-height:40px;min-width:40px;padding:0;border-radius:50%;background:var(--yel);color:#111;border-color:#000;box-shadow:3px 3px 0 #000}#snd .ic{margin:0;width:20px;height:20px}#snd.off{background:#fff;opacity:.8}
+.badge{flex:none;font-weight:800;font-size:14px;background:var(--pink);color:#fff;border:3px solid #000;border-radius:10px;padding:6px 12px;white-space:nowrap;transform:rotate(6deg);box-shadow:3px 3px 0 #000;text-transform:uppercase;letter-spacing:.05em}
+.badge.live::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#fff;margin-right:6px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.band{background:var(--pink);color:#fff;border-bottom:3px solid var(--line);overflow:hidden;white-space:nowrap;font-family:Anton,sans-serif;font-size:17px;letter-spacing:.06em;padding:6px 0;text-transform:uppercase}
+.band .track{display:inline-flex;gap:26px;animation:marq 40s linear infinite}
+.band .ic{color:var(--yel)}
+
+/* ---------- surfaces ---------- */
+.card{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:14px;margin:14px 0;box-shadow:6px 6px 0 var(--line)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>input{flex:1 1 140px}
+.muted{color:var(--soft);font-size:14px}
+.list{display:grid;gap:6px}
+.item{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:2px solid color-mix(in srgb,var(--ink) 10%,transparent)}
+.item:last-child{border-bottom:0}
+.item .n{flex:1;font-weight:600}
+.price{font-weight:800;font-variant-numeric:tabular-nums}
+.x{min-width:44px;padding:0;border-width:2px;box-shadow:2px 2px 0 var(--line)}.x:active:not(:disabled){transform:translate(2px,2px)}
+.tag{background:var(--bg);border:2px solid var(--line);border-radius:99px;padding:2px 10px 2px 3px;font-weight:600;font-size:14px;display:inline-flex;gap:6px;align-items:center}
+.gone{opacity:.45}.gone .n{text-decoration:line-through}
+
+/* avatars */
+.av{--c:var(--pink);flex:none;width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;border:3px solid var(--line);display:inline-grid;place-items:center;font-family:Anton,sans-serif;font-size:16px;letter-spacing:.02em;box-shadow:2px 2px 0 var(--line);text-shadow:1px 1px 0 rgba(0,0,0,.35)}
+.av.sm{width:26px;height:26px;font-size:11px;border-width:2px;box-shadow:none}
+.av.lg{width:64px;height:64px;font-size:26px;box-shadow:4px 4px 0 var(--line)}
+.av.xl{width:88px;height:88px;font-size:36px;box-shadow:5px 5px 0 var(--line)}
+
+/* ---------- nav dock ---------- */
+nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;background:var(--night);border:3px solid var(--line);border-radius:22px;box-shadow:0 6px 0 var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px;gap:4px;z-index:10}
+nav a{color:#fff;text-decoration:none;text-align:center;font-weight:800;font-size:12px;padding:6px 2px;border-radius:15px;min-height:50px;display:grid;place-items:center;gap:0;line-height:1.1;transition:transform .45s var(--springy),background .2s}
+nav a .ic{width:22px;height:22px;stroke-width:2.2}
+nav a.on{background:var(--pink);transform:translateY(-10px);border:3px solid var(--line);box-shadow:3px 3px 0 var(--line)}
+nav a.on .ic{animation:boing .6s var(--springy)}
+nav a.off{opacity:.35}
+@keyframes boing{0%{transform:scale(.4) rotate(-20deg)}}
+
+/* ---------- draft ---------- */
+.budget{position:sticky;top:0;z-index:5;background:var(--night);color:#fff;border:3px solid var(--line);border-top:0;border-radius:0 0 22px 22px;padding:10px 14px 12px;margin:0 -14px 12px;box-shadow:0 5px 0 var(--line)}
+.budget .num{font-family:Anton,sans-serif;font-size:34px;line-height:1;color:var(--yel)}
+.bar{height:14px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:10px;border:2px solid #000}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--pink) 0 10px,#ff5aa2 10px 20px);background-size:28px 28px;animation:stripes 1s linear infinite;transition:width .6s var(--spring)}
+@keyframes stripes{to{background-position:28px 0}}
+.chips{display:grid;gap:4px;margin-top:8px}.budget:not(.capt) .chips{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.chip{display:flex;align-items:center;gap:8px;background:var(--bg);color:var(--ink);border:2px solid #000;border-radius:14px;padding:4px 4px 4px 4px}
+.chip .n{flex:1;font-weight:800}
+.cap{border-width:2px;min-width:44px;padding:0 8px}
+.cap.on{background:var(--pink);color:#fff}
+.star{color:var(--pink);font-weight:800}
+.ring{position:relative;width:66px;height:66px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .tr{stroke:rgba(255,255,255,.14)}
+.ring .fg{stroke:var(--yel);stroke-linecap:round;stroke-dasharray:232.5;transition:stroke-dashoffset .25s linear,stroke .3s}
+.ring.hot .fg{stroke:var(--pink)}
+.clock{position:absolute;inset:0;display:grid;place-items:center;font-family:Anton,sans-serif;font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+.ring.hot .clock{color:var(--pink)}
+.gate{text-align:center;padding:30px 14px;position:relative;overflow:hidden}
+.gate h1{font-size:clamp(40px,12vw,64px);margin:10px 0}
+.gate .av{margin:4px auto 0}
+.oncard{background:var(--night);color:#fff}
+.oncard .muted{color:#b9bfe8}
+.oncard h1{color:var(--yel);text-shadow:4px 4px 0 var(--pink)}
+.spot{position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 20deg,rgba(255,212,0,.12) 20deg 40deg,transparent 40deg 80deg,rgba(255,46,136,.12) 80deg 100deg,transparent 100deg 140deg,rgba(125,139,255,.12) 140deg 160deg,transparent 160deg);animation:spin 14s linear infinite;pointer-events:none}
+.oncard>*:not(.spot){position:relative}
+@keyframes spin{to{transform:rotate(1turn)}}
+.seg{display:inline-flex;border:3px solid var(--line);border-radius:14px;overflow:hidden;flex:none;box-shadow:3px 3px 0 var(--line)}.seg button{border:0;border-radius:0;min-height:38px;box-shadow:none}.seg button.on{background:var(--ink);color:var(--bg)}
+.seg button:active:not(:disabled),.seg button:hover:not(:disabled){transform:none;box-shadow:none}
+.board .item{padding:6px 0}
+
+/* ---------- kickoff ---------- */
+.squad{position:relative;border-top:10px solid var(--c,var(--pink))}
+.squad .head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.hidden-card{text-align:center;padding:26px 14px;background:repeating-linear-gradient(45deg,var(--card) 0 14px,color-mix(in srgb,var(--ink) 5%,var(--card)) 14px 28px)}
+.hidden-card .av{margin:0 auto 8px;filter:blur(0)}
+.hidden-card .q{font-family:Anton,sans-serif;font-size:64px;line-height:1;color:var(--pink);text-shadow:3px 3px 0 var(--line)}
+
+/* ---------- commissioner ---------- */
+.sticky{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);padding:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.grid button{padding:10px 6px 8px;font-size:15px;line-height:1.15;display:grid;justify-items:center;gap:5px;border-radius:16px}
+.grid button.sel{background:var(--pink);color:#fff}
+.grid button small{display:block;font-weight:800;font-size:13px;opacity:.75}
+.grid button.hot{border-color:var(--pink);animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:4px 4px 0 var(--line),0 0 0 5px color-mix(in srgb,var(--pink) 40%,transparent)}}
+.ev{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ev button{text-align:left;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 8px;font-size:15px;line-height:1.2;padding:8px 10px 10px 8px;align-content:start}
+.ev button>span:last-child{grid-column:1/-1}.ev b{justify-self:end;font-family:Anton,sans-serif;font-weight:400;font-size:26px;line-height:1;color:var(--pink)}
+.stk{--t:var(--pink);flex:none!important;width:40px;height:40px;border-radius:10px;background:var(--t);color:#fff;border:2px solid var(--line);display:grid;place-items:center;transform:rotate(-4deg);transition:transform .4s var(--springy)}
+.ev button:hover .stk,.ev button:active .stk{transform:rotate(6deg) scale(1.12)}
+.ph{width:26px;height:26px;fill:currentColor;flex:none}
+.stk.sm{width:26px;height:26px;border-radius:7px}.stk.sm .ph{width:17px;height:17px}
+.t0{--t:var(--pink)}.t1{--t:var(--orange)}.t2{--t:var(--blue)}.t3{--t:var(--green)}.t4{--t:var(--purple)}
+.tier{font-family:Anton,sans-serif;font-size:18px;letter-spacing:.04em;text-transform:uppercase;margin:16px 0 8px;display:flex;align-items:center;gap:8px}
+.tier::before{content:"";width:14px;height:14px;border-radius:4px;background:var(--t,var(--pink));border:2px solid var(--line)}
+.bk{margin-top:10px;font-size:15px}
+.bk .item{border-color:color-mix(in srgb,currentColor 18%,transparent)}
+.log .item .stk{margin-right:2px}
+
+/* ---------- table ---------- */
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;margin:18px 0 6px;padding-top:10px}
+.pod{display:grid;justify-items:center;gap:6px;text-align:center}
+.pod .nm{font-weight:800;font-size:15px;line-height:1.1;overflow-wrap:anywhere}
+.pod .blk{width:100%;border:3px solid var(--line);border-radius:14px 14px 0 0;background:var(--c);color:#fff;box-shadow:5px 0 0 var(--line);display:grid;align-content:start;justify-items:center;padding-top:8px}
+.pod .blk b{font-family:Anton,sans-serif;font-weight:400;font-size:30px;line-height:1;text-shadow:2px 2px 0 rgba(0,0,0,.35)}
+.pod .blk .place{font-family:Anton,sans-serif;font-size:44px;line-height:1;opacity:.35}
+.pod.p1{order:2}.pod.p1 .blk{height:150px}.pod.p2{order:1}.pod.p2 .blk{height:112px}.pod.p3{order:3}.pod.p3 .blk{height:84px}
+.pod .crown{color:var(--yel);width:42px;height:42px;stroke:var(--line);stroke-width:1.6;fill:var(--yel);margin-bottom:-8px;filter:drop-shadow(2px 2px 0 var(--line))}
+.pod.empty{visibility:hidden}
+.rank{display:flex;align-items:center;gap:10px}
+.pos{font-family:Anton,sans-serif;font-size:32px;width:40px;text-align:center;flex:none;line-height:1}
+details.card{border-left:12px solid var(--c,var(--line));transition:transform .3s var(--spring)}
+details.card[open]{transform:rotate(-.6deg)}
+.first{background:var(--pink);color:#fff}
+.first .muted{color:#ffe3ef}
+.tot{font-family:Anton,sans-serif;font-size:38px;margin-left:auto;flex:none;padding-left:6px;font-variant-numeric:tabular-nums}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary .chev{transition:transform .35s var(--spring);opacity:.5}
+details[open] summary .chev{transform:rotate(180deg)}
+.mv{font-size:13px;font-weight:800;display:flex;justify-content:center;align-items:center;gap:1px;white-space:nowrap;font-family:Archivo,sans-serif;margin-top:2px}.mv.u{color:var(--good)}.mv.d{color:var(--pink)}.first .mv{color:#fff}
+.latest{background:var(--ink);color:var(--bg);border:3px solid var(--line);border-radius:14px;padding:10px 14px;font-weight:700;margin:0 0 12px;box-shadow:4px 4px 0 var(--line)}
+.chase{display:block;font-size:14px;font-weight:600;margin-top:4px;color:inherit}.chase b{color:var(--pink)}.first .chase b{color:var(--yel)}
+.chipx{display:inline-flex;align-items:center;gap:5px;border:2px dashed color-mix(in srgb,var(--ink) 35%,transparent);color:var(--soft);border-radius:99px;padding:3px 10px 3px 4px;margin:0 6px 6px 0;font-size:14px;font-weight:600}
+.chipx .stk{filter:grayscale(1);opacity:.45;transform:none}
+.chipx.on{border:2px solid var(--line);background:var(--pink);color:#fff;box-shadow:2px 2px 0 var(--line)}
+.chipx.on .stk{filter:none;opacity:1;transform:rotate(-6deg)}
+.meter{height:16px;border-radius:9px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden;margin:8px 0 12px;border:2px solid var(--line)}.meter i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--pink) 0 10px,#ff5aa2 10px 20px)}
+.moment{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:center;padding:9px 0;border-bottom:2px solid color-mix(in srgb,var(--ink) 10%,transparent)}.moment:last-child{border:0}.moment b{font-size:17px}.moment .muted{grid-column:2}
+.moment .mi{grid-row:span 2;width:40px;height:40px;border-radius:12px;background:var(--yel);color:var(--line);border:2px solid var(--line);display:grid;place-items:center;transform:rotate(-5deg)}
+.moment .mi .ic{width:22px;height:22px}
+.pot{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0}
+.pbar{height:10px;background:linear-gradient(90deg,var(--pink),var(--orange));border-radius:6px;border:2px solid var(--line);margin:3px 0;transform-origin:left;animation:grow 1s var(--spring) both}
+@keyframes grow{from{transform:scaleX(0)}}
+.rise{animation:rise .7s var(--springy) both}.drop{animation:drop .6s ease-out both}
+@keyframes rise{from{transform:translateY(40px);outline:4px solid var(--pink)}}@keyframes drop{from{transform:translateY(-30px)}}
+
+/* ---------- ticker (neobrutalism marquee) ---------- */
+.ticker{overflow:hidden;background:var(--night);color:#fff;border:3px solid var(--line);border-radius:14px;margin:0 0 12px;padding:9px 0;font-weight:600;white-space:nowrap;box-shadow:4px 4px 0 var(--line)}
+.ticker .track{display:inline-flex;gap:28px;padding-left:14px;animation:marq var(--dur,30s) linear infinite}
+.ticker .live{background:var(--pink);color:#fff;border-radius:6px;padding:0 6px;font-weight:800}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* ---------- overlays ---------- */
+.toast{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(100px + env(safe-area-inset-bottom));background:var(--night);color:#fff;border:3px solid var(--line);box-shadow:4px 4px 0 var(--pink);padding:10px 14px;border-radius:14px;font-weight:800;z-index:40;max-width:min(92vw,520px);text-align:center}
+.toast button{margin-left:10px;min-height:36px;padding:4px 12px;background:var(--pink);color:#fff;border:2px solid #000;box-shadow:2px 2px 0 #000}
+.modal{position:fixed;inset:0;background:rgba(5,6,26,.6);backdrop-filter:blur(3px);display:grid;place-items:center;z-index:30;padding:20px}
+.modal .card{max-width:420px;width:100%}
+textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border:3px solid var(--line);border-radius:12px;padding:8px;background:var(--card);color:var(--ink)}
+.sheetbg{position:fixed;inset:0;background:rgba(5,6,26,.5);backdrop-filter:blur(2px);z-index:25;animation:fade .2s both}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:26;background:var(--bg);border:3px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;max-height:84vh;overflow:auto;padding:14px 14px calc(18px + env(safe-area-inset-bottom));animation:up .45s var(--spring) both;max-width:760px;margin:0 auto;box-shadow:0 -6px 0 var(--line)}
+.sheet .grab{width:54px;height:6px;border-radius:3px;background:var(--line);opacity:.4;margin:0 auto 12px}
+.sheet .who{display:flex;gap:12px;align-items:center}
+@keyframes up{from{transform:translateY(60%)}}@keyframes fade{from{opacity:0}}
+.bwrap{position:fixed;inset:0;display:grid;place-items:center;z-index:35;pointer-events:none;padding:20px}
+.banner{background:var(--pink);color:#fff;border:4px solid var(--line);border-radius:24px;padding:20px 22px;text-align:center;width:min(86vw,420px);box-shadow:10px 10px 0 var(--line);position:relative;overflow:hidden}
+.banner::before{content:"";position:absolute;inset:-50%;background:repeating-conic-gradient(rgba(255,255,255,.14) 0 12deg,transparent 12deg 24deg);animation:spin 10s linear infinite}
+.banner>*{position:relative}
+.banner h2{font-size:clamp(34px,10vw,50px);margin:0;text-transform:uppercase;text-shadow:3px 3px 0 var(--line)}.banner p{margin:6px 0 0;font-weight:800}
+.banner .ic{width:56px;height:56px;display:block;margin:0 auto 6px;stroke-width:2;color:var(--yel);filter:drop-shadow(3px 3px 0 var(--line))}
+
+.hint{margin-left:auto;font-family:Archivo,sans-serif;font-size:12px;font-weight:800;letter-spacing:0;text-transform:none;background:var(--card);border:2px solid var(--line);border-radius:99px;padding:1px 8px}
+.hint.hot{background:var(--yel);color:#111;animation:pulse .9s ease-in-out infinite alternate}@keyframes pulse{to{transform:scale(1.08)}}
+.ev button.boost{background:var(--yel);color:#111;border-color:var(--line);animation:glow 1.4s ease-in-out infinite}.ev button.boost b{color:#111}
+.ev button.done{opacity:.6}
+.bx{display:inline-flex;align-items:center;gap:1px;background:var(--pink);color:#fff;border-radius:6px;padding:0 5px;font-size:12px;font-weight:800;vertical-align:1px}
+.bx .ic{width:12px;height:12px}
+.zapb{color:var(--orange)}.zapb .ic{width:14px;height:14px}
+.pend{background:var(--yel);color:#111;animation:glow 1.4s ease-in-out infinite}.pend .muted{color:#4a4020}.pend>.row>.ic{width:30px;height:30px}
+.boosts .item{align-items:flex-start}.boosts .item>span:last-child{flex:1;font-size:15px}
+.modal.pick .list button{box-shadow:3px 3px 0 var(--line)}
+.ic{width:1.1em;height:1.1em;vertical-align:-.18em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.fill{fill:currentColor}.fire{color:var(--orange);display:inline-block;animation:flick .9s ease-in-out infinite alternate}.first .fire{color:var(--yel)}
+@keyframes flick{to{transform:scale(1.18) rotate(-6deg)}}
+.star .ic{width:.95em;height:.95em}
+button .ic{margin-right:4px}.x .ic{margin:0}
+.pos .ic{width:16px;height:16px}
+.modal .card.wide{max-width:720px;max-height:calc(100dvh - 40px);overflow:auto}
+.sngrid{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));row-gap:10px;margin:12px 0}
+.sngrid svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}
+.snc{position:relative;z-index:2;display:grid;justify-items:center;gap:2px;font-weight:800;font-size:12px;opacity:.3;transition:opacity .3s}
+.snc::after{content:"";height:22px}
+.snc.on{opacity:1}.snc.cur .av{outline:3px solid var(--yel);outline-offset:2px}
+.sngrid .av{width:clamp(16px,min(8vw,calc(70vw / var(--n))),40px);height:clamp(16px,min(8vw,calc(70vw / var(--n))),40px);font-size:clamp(8px,min(3vw,calc(26vw / var(--n))),16px)}
+.sno,.snb{fill:none;stroke-linecap:round;stroke-linejoin:round}.sno{stroke:var(--line);stroke-width:18}.snb{stroke:var(--green);stroke-width:12}
+.snh .hd{fill:var(--green);stroke:var(--line);stroke-width:3}.snh .eye{fill:#fff;stroke:var(--line);stroke-width:1.2}
+.snh .tg{fill:none;stroke:var(--pink);stroke-width:2.4;stroke-linecap:round;transform-box:fill-box;transform-origin:left center;animation:tongue .5s ease-in-out infinite alternate}
+@keyframes tongue{to{transform:scaleX(.2)}}
+.wheel{position:relative;width:min(300px,70vw);aspect-ratio:1;margin:18px auto 12px}
+.wheel svg{width:100%;height:100%;border-radius:50%;border:4px solid var(--line);box-shadow:5px 5px 0 var(--line);transition:transform 3.2s cubic-bezier(.12,.8,.2,1)}
+.wptr{position:absolute;left:50%;top:-16px;transform:translateX(-50%);border:14px solid transparent;border-top:26px solid var(--pink);border-bottom:0;z-index:2;filter:drop-shadow(2px 2px 0 var(--line))}
+.socv{display:block;width:min(320px,100%);aspect-ratio:1;margin:10px auto 0;border:3px solid var(--line);border-radius:14px;box-shadow:4px 4px 0 var(--line);touch-action:none;background:var(--night)}
+.dpad{display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin-top:12px}.dpad button{padding:0;font-size:20px}
+.wround{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.ticker,.band{overflow-x:auto}}
+.fwpill{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;background:var(--night);color:#fff;border:3px solid #000;border-radius:10px;padding:5px 9px;box-shadow:3px 3px 0 #000;text-decoration:none;margin-right:6px}
+.fwpill.inj{background:var(--pink);animation:pulse .7s ease-in-out infinite alternate}.fwpill.over{background:var(--yel);color:#111}
+.fw.over{border-color:var(--pink);animation:glow 1.2s ease-in-out infinite}.fwbig{font-family:Anton,sans-serif;font-size:30px;font-variant-numeric:tabular-nums}
+.fthero{text-align:center;border-top:12px solid var(--c)}.fthero h1{margin:10px 0 4px}.fthero .kick{justify-content:center}
+.wrapped{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 14px;margin:0 -4px}
+.wcard{flex:0 0 84%;max-width:340px;scroll-snap-align:center;background:var(--c);color:#fff;border:3px solid var(--line);border-radius:18px;padding:14px;box-shadow:5px 5px 0 var(--line)}
+.wcard .wrk{font-size:13px;opacity:.85}.wbig{font-family:Anton,sans-serif;font-size:56px;line-height:1.05;margin-top:8px}.wbig small{font-size:20px}.wsub{display:block;opacity:.85;margin-bottom:8px}
+.wl{background:rgba(0,0,0,.25);border-radius:10px;padding:7px 10px;margin-top:6px}.wl span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.8}
+.hof summary{list-style:none;cursor:pointer}.hof summary::-webkit-details-marker{display:none}.hof[open] .chev{transform:rotate(180deg)}
+.recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:10px 0}.recs>div{border:2px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column}
+/* UI UX Pro Max audit fixes (nextlevelbuilder/ui-ux-pro-max-skill, MIT): 44px touch targets, no tap delay, no sideways wobble, no accidental pull-to-refresh */
+html,body{overflow-x:clip}html{overscroll-behavior-y:none}
+button,a,summary,select,label,[data-sel]{touch-action:manipulation}
+#snd{min-height:44px;min-width:44px}.seg button{min-height:44px;min-width:44px}.toast button{min-height:44px}
+.list .x,.log .x{min-width:44px;min-height:44px}.hof summary{min-height:44px}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+/* shadcn/ui Drawer + Sonner patterns: drag the sheet down to close it, swipe a toast away */
+.sheet .grab{width:72px;height:7px;cursor:grab}.toast{touch-action:none;cursor:grab}
+/* Magic UI (magicuidesign/magicui, MIT): Shimmer Button on the big moments */
+.pri.big,#fulltime,#myturn,#startdraft{position:relative;isolation:isolate;overflow:hidden}
+.pri.big::before,#fulltime::before,#myturn::before,#startdraft::before{content:"";position:absolute;inset:-150%;z-index:-2;background:conic-gradient(from 0deg,transparent 0 68%,#fff 82%,transparent 92%);animation:spin 2.8s linear infinite}
+.pri.big::after,#fulltime::after,#myturn::after,#startdraft::after{content:"";position:absolute;inset:3px;z-index:-1;border-radius:inherit;background:linear-gradient(100deg,var(--pink) 40%,#ff6fb0 50%,var(--pink) 60%) 0 0/300% 100%;animation:shine 3.2s linear infinite}
+/* Magic UI Border Beam on the leader and the full-time card */
+.card.first,.fthero{position:relative}
+.beam{display:none}
+@supports (offset-path:rect(0 auto auto 0)){
+.beam{display:block;position:absolute;inset:-3px;border-radius:18px;border:3px solid transparent;pointer-events:none;
+ -webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);mask-composite:exclude}
+.beam i{position:absolute;width:90px;aspect-ratio:1;background:linear-gradient(to left,#fff,var(--yel),var(--pink),transparent);offset-path:rect(0 auto auto 0 round 18px);offset-anchor:90% 50%;animation:beam 4.5s linear infinite}
+.beam i+i{animation-delay:-2.25s}}
+@keyframes beam{from{offset-distance:0%}to{offset-distance:100%}}
+/* Magic UI Sparkles Text on the winner */
+.spk{position:relative;display:inline-block}.spk svg{position:absolute;pointer-events:none;width:var(--s);height:var(--s);animation:sparkle 1.4s ease-in-out infinite;z-index:1}
+@keyframes sparkle{0%,100%{transform:scale(0) rotate(0);opacity:0}50%{transform:scale(1) rotate(90deg);opacity:1}}
+/* Again chips, replay race, emoji avatars */
+.again{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:6px 0 4px;align-items:center}
+.again b{flex:none;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.again button{flex:none;min-height:44px;display:flex;align-items:center;gap:6px;font-size:14px;padding:6px 12px;border-radius:999px;white-space:nowrap}
+.again button small{opacity:.7;font-weight:800}
+.av.emo{font-family:system-ui,sans-serif;text-shadow:none;font-size:22px}.av.sm.emo{font-size:14px}.av.lg.emo{font-size:36px}.av.xl.emo{font-size:50px}
+.emob{min-height:44px;min-width:44px;padding:0;border-radius:50%;flex:none;display:grid;place-items:center;box-shadow:none;border:0;background:none}
+.emogrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0}.emogrid button{min-height:46px;font-size:24px;padding:0}.emogrid button.on{background:var(--yel);outline:3px solid var(--pink)}
+.race{position:relative;margin:12px 0}.race .rr{position:absolute;left:0;right:0;height:40px;display:flex;align-items:center;gap:8px;transition:top .35s var(--spring)}
+.race .bar{height:28px;border-radius:8px;background:var(--c);border:2px solid var(--line);min-width:6px;transition:width .3s ease}
+.race .rn{flex:none;width:76px;font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.race .rv{font-weight:800;font-variant-numeric:tabular-nums;flex:none}
+.racecap{min-height:44px;font-weight:800}.racecap.lead{color:var(--pink)}
+.ftstats{font-weight:800;margin:6px 0 0}
+.list .x{min-width:46px;min-height:46px}
+/* ---------- Midnight Club colour scheme: near-black purple with neon magenta and cyan ---------- */
+:root,:root[data-theme]{color-scheme:dark;--bg:#120b26;--card:#1f1640;--ink:#ffffff;--soft:#b7aee0;--line:#000000;--night:#07040f;
+ --pink:#ff2fb3;--yel:#00e5ff;--blue:#8a7dff;--orange:#ff8a3d;--green:#2fe39a;--purple:#a64dff;--good:#5effb0}
+.pri,.big.pri{background:linear-gradient(100deg,var(--pink) 40%,#ff8ad6 50%,var(--pink) 60%) 0 0/300% 100%}
+.pri.big::after,#fulltime::after,#myturn::after,#startdraft::after{background:linear-gradient(100deg,var(--pink) 40%,#ff8ad6 50%,var(--pink) 60%) 0 0/300% 100%}
+/* neon glow: the club lights */
+.pri:not(:disabled){box-shadow:4px 4px 0 var(--line),0 0 18px rgba(255,47,179,.45)}
+.hero h1{text-shadow:0 0 22px rgba(255,47,179,.55)}
+nav a.on,nav a[aria-current]{box-shadow:0 0 16px rgba(255,47,179,.6)}
+.card.first,.fthero{box-shadow:6px 6px 0 var(--line),0 0 26px rgba(0,229,255,.28)}
+.banner{box-shadow:10px 10px 0 var(--line),0 0 40px rgba(255,47,179,.5)}
+input,select,textarea{background:#140d2c;color:var(--ink);border-color:var(--line)}
+input::placeholder{color:#8f86b8}
+.sheet .ev button.boost,.sheet .ev button.boost b,.sheet .ev button.boost span{color:#07040f}
+/* Seamless flow: Up next card, first-run intro, blocker highlights */
+.next{display:flex;align-items:center;gap:12px;border-color:var(--pink);box-shadow:4px 4px 0 var(--line),0 0 22px rgba(255,47,179,.35);padding:12px 14px}
+.next .ic{width:26px;height:26px;flex:none;color:var(--yel)}.next span{flex:1;line-height:1.25}.next small{display:block;color:var(--soft);font-weight:600}
+.next button{flex:none;min-height:44px}
+.intro ol{margin:8px 0 12px;padding-left:22px;line-height:1.45}.intro li{margin:6px 0}
+select.need{outline:3px solid var(--pink);outline-offset:2px;animation:needglow 1.1s ease-in-out infinite alternate}
+@keyframes needglow{to{box-shadow:0 0 16px rgba(255,47,179,.8)}}
+/* Draft-app ideas: shortlist stars, on deck, max-per-pick, auto-draft, draft report */
+.stb{width:44px;height:44px;min-height:44px;flex:none;padding:0;background:none;border:0;box-shadow:none;font-size:24px;line-height:1;color:var(--soft)}
+.stb.on{color:var(--yel);text-shadow:0 0 10px rgba(0,229,255,.7)}
+.board .item.starred{background:rgba(0,229,255,.09);border-radius:10px}
+.maxp{margin-top:8px;font-size:14px;opacity:.9}.maxp b{font-size:16px}
+.ondeck{margin:8px 0 0;font-weight:700;color:var(--soft)}.ondeck b{color:var(--ink)}
+.autob{margin-top:10px;background:transparent;color:var(--soft);border-color:var(--soft);box-shadow:none;min-height:44px}
+.autocard .item b{flex:1}
+.drep .gr{font-size:30px;font-weight:900;line-height:1;width:58px;text-align:center;color:var(--yel);text-shadow:0 0 12px rgba(0,229,255,.55)}
+.drep .gr.lo{color:var(--orange);text-shadow:none}.drep .item small{display:block;color:var(--soft);font-weight:600}
+.drep .callout{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);line-height:1.35}
+details.drep>summary{cursor:pointer;font-weight:800;font-size:18px;min-height:44px;display:flex;align-items:center}
+</style>
+</head>
+<body>
+<!-- Icons: Lucide (lucide.dev), ISC licence --><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol><symbol id="i-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></symbol><symbol id="i-crown" viewBox="0 0 24 24"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" /> <path d="M5 21h14" /></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" /></symbol><symbol id="i-trending-up" viewBox="0 0 24 24"><path d="M16 7h6v6" /> <path d="m22 7-8.5 8.5-5-5L2 17" /></symbol><symbol id="i-trending-down" viewBox="0 0 24 24"><path d="M16 17h6v-6" /> <path d="m22 17-8.5-8.5-5 5L2 7" /></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2" /> <path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2" /> <path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3" /> <path d="M4 22h16" /> <path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" /> <path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3" /></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="m18 14 4 4-4 4" /> <path d="m18 2 4 4-4 4" /> <path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22" /> <path d="M2 6h1.972a4 4 0 0 1 3.6 2.2" /> <path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" /></symbol><symbol id="i-timer" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2" /> <line x1="12" x2="15" y1="14" y2="11" /> <circle cx="12" cy="14" r="8" /></symbol><symbol id="i-party-popper" viewBox="0 0 24 24"><path d="M10 2.015a3 3 0 0 1 .836 3.216" /> <path d="M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2" /> <path d="M15 2h.01" /> <path d="M21 16h.01" /> <path d="M22 11.764a3 3 0 0 0-4.246.247" /> <path d="M22 7h.01" /> <path d="M3.828 15.828 8.13 20.13" /> <path d="m5.46 11.462 7.001 7" /> <path d="M6 3h.01" /> <path d="M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol><symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></symbol><symbol id="i-rocket" viewBox="0 0 24 24"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" /> <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09" /> <path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z" /> <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05" /></symbol><symbol id="i-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" /></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol><symbol id="i-volume-2" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></symbol><symbol id="i-volume-x" viewBox="0 0 24 24"><path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z" /> <path d="m16.5 14.5 5-5" /> <path d="m16.5 9.5 5 5" /></symbol></svg>
+<!-- Event stickers: Phosphor Icons duotone (phosphoricons.com), MIT licence --><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="p-lightning" viewBox="0 0 256 256"><path d="M96,240l16-80L48,136,160,16,144,96l64,24Z" opacity="0.2"/><path d="M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17ZM109.37,214l10.47-52.38a8,8,0,0,0-5-9.06L62,132.71l84.62-90.66L136.16,94.43a8,8,0,0,0,5,9.06l52.8,19.8Z"/></symbol><symbol id="p-megaphone" viewBox="0 0 256 256"><path d="M240,120a40,40,0,0,1-40,40H160V80h40A40,40,0,0,1,240,120Z" opacity="0.2"/><path d="M248,120a48.05,48.05,0,0,0-48-48H160.2c-2.91-.17-53.62-3.74-101.91-44.24A16,16,0,0,0,32,40V200a16,16,0,0,0,26.29,12.25c37.77-31.68,77-40.76,93.71-43.3v31.72A16,16,0,0,0,159.12,214l11,7.33A16,16,0,0,0,194.5,212l11.77-44.36A48.07,48.07,0,0,0,248,120ZM48,199.93V40h0c42.81,35.91,86.63,45,104,47.24v65.48C134.65,155,90.84,164.07,48,199.93Zm131,8,0,.11-11-7.33V168h21.6ZM200,152H168V88h32a32,32,0,1,1,0,64Z"/></symbol><symbol id="p-detective" viewBox="0 0 256 256"><path d="M104,180a28,28,0,1,1-28-28A28,28,0,0,1,104,180Zm76-28a28,28,0,1,0,28,28A28,28,0,0,0,180,152ZM166.11,51.29a8,8,0,0,0-12.7-.29L140.47,66a16,16,0,0,1-24.94,0L102.59,51a8,8,0,0,0-12.7.29L40,120H216Z" opacity="0.2"/><path d="M248,112H220.08l-47.5-65.41a16,16,0,0,0-25.31-.72l-12.85,14.9-.2.23a7.95,7.95,0,0,1-12.44,0l-.2-.23-12.85-14.9a16,16,0,0,0-25.31.72L35.92,112H8a8,8,0,0,0,0,16H248a8,8,0,0,0,0-16ZM96.34,56l.19.24,12.85,14.89a24,24,0,0,0,37.24,0l12.85-14.89c.06-.08.1-.16.17-.24l40.66,56H55.69ZM180,144a36,36,0,0,0-35.77,32H111.77a36,36,0,1,0-1.83,16h36.12A36,36,0,1,0,180,144ZM76,200a20,20,0,1,1,20-20A20,20,0,0,1,76,200Zm104,0a20,20,0,1,1,20-20A20,20,0,0,1,180,200Z"/></symbol><symbol id="p-heart-break" viewBox="0 0 256 256"><path d="M232,102c0,66-104,122-104,122S24,168,24,102a54,54,0,0,1,92.18-38.18L128,75.63l11.82-11.81A54,54,0,0,1,232,102Z" opacity="0.2"/><path d="M178,40a61.6,61.6,0,0,0-43.84,18.16L128,64.32l-6.16-6.16A62,62,0,0,0,16,102c0,70,103.79,126.67,108.21,129a8,8,0,0,0,7.58,0C136.21,228.67,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102a46,46,0,0,1,78.53-32.53l6.16,6.16L106.34,86a8,8,0,0,0,0,11.31l24.53,24.53-16.53,16.52a8,8,0,0,0,11.32,11.32l22.18-22.19a8,8,0,0,0,0-11.31L123.31,91.63l22.16-22.16A46,46,0,0,1,224,102C224,155.61,146.24,204.15,128,214.8Z"/></symbol><symbol id="p-carrot" viewBox="0 0 256 256"><path d="M183.6,151.6C144,192,43.81,223,43.81,223A8,8,0,0,1,33,212.19S64,112,104.4,72.4a56,56,0,0,1,79.2,79.2Z" opacity="0.2"/><path d="M232,64H203.31l26.35-26.34a8,8,0,0,0-11.32-11.32L192,52.69V24a8,8,0,0,0-16,0V56.57a64,64,0,0,0-77.2,10.12l0,0,0,0,0,0c-40.1,39.39-70.25,133.08-73.19,142.45a16,16,0,0,0,21.26,21.26c9.37-2.94,103.18-33.13,142.47-73.21A64,64,0,0,0,199.43,80H232a8,8,0,0,0,0-16Zm-54.12,82c-8.94,9.12-21.25,17.8-34.85,25.73l-25.38-25.39a8,8,0,0,0-11.32,11.32l22.09,22.09c-40.87,21.19-86.32,35.42-87,35.63A7.93,7.93,0,0,0,40,216a7.93,7.93,0,0,0,.59-1.41c.29-.93,28-89.58,64-130.67l33.77,33.77a8,8,0,0,0,11.32-11.32L116.18,72.88A48,48,0,0,1,177.88,146Z"/></symbol><symbol id="p-beer-stein" viewBox="0 0 256 256"><path d="M192,72V208a8,8,0,0,1-8,8H56a8,8,0,0,1-8-8V72Z" opacity="0.2"/><path d="M104,104v80a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm40-8a8,8,0,0,0-8,8v80a8,8,0,0,0,16,0V104A8,8,0,0,0,144,96Zm96,16v64a24,24,0,0,1-24,24H200v8a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V72c0-30.88,28.71-56,64-56,16.77,0,32.91,5.8,44.82,16H160a40,40,0,0,1,40,40V88h16A24,24,0,0,1,240,112ZM57,64H182.62A24,24,0,0,0,160,48H145.74a8,8,0,0,1-5.53-2.22C131.06,37,117.87,32,104,32,80.82,32,61.43,45.76,57,64ZM184,208V192.17c0-.06,0-.11,0-.17s0-.11,0-.17V80H56V208H184Zm40-96a8,8,0,0,0-8-8H200v80h16a8,8,0,0,0,8-8Z"/></symbol><symbol id="p-bed" viewBox="0 0 256 256"><path d="M248,112v56H112V80H216A32,32,0,0,1,248,112Z" opacity="0.2"/><path d="M216,72H32V48a8,8,0,0,0-16,0V208a8,8,0,0,0,16,0V176H240v32a8,8,0,0,0,16,0V112A40,40,0,0,0,216,72ZM32,88h72v72H32Zm88,72V88h96a24,24,0,0,1,24,24v48Z"/></symbol><symbol id="p-smiley-sad" viewBox="0 0 256 256"><path d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" opacity="0.2"/><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216ZM80,108a12,12,0,1,1,12,12A12,12,0,0,1,80,108Zm96,0a12,12,0,1,1-12-12A12,12,0,0,1,176,108Zm-1.08,64a8,8,0,1,1-13.84,8c-7.47-12.91-19.21-20-33.08-20s-25.61,7.1-33.08,20a8,8,0,1,1-13.84-8c10.29-17.79,27.39-28,46.92-28S164.63,154.2,174.92,172Z"/></symbol><symbol id="p-lock" viewBox="0 0 256 256"><path d="M216,96V208a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V96a8,8,0,0,1,8-8H208A8,8,0,0,1,216,96Z" opacity="0.2"/><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Zm-68-56a12,12,0,1,1-12-12A12,12,0,0,1,140,152Z"/></symbol><symbol id="p-user-plus" viewBox="0 0 256 256"><path d="M168,100a60,60,0,1,1-60-60A60,60,0,0,1,168,100Z" opacity="0.2"/><path d="M256,136a8,8,0,0,1-8,8H232v16a8,8,0,0,1-16,0V144H200a8,8,0,0,1,0-16h16V112a8,8,0,0,1,16,0v16h16A8,8,0,0,1,256,136Zm-57.87,58.85a8,8,0,0,1-12.26,10.3C165.75,181.19,138.09,168,108,168s-57.75,13.19-77.87,37.15a8,8,0,0,1-12.25-10.3c14.94-17.78,33.52-30.41,54.17-37.17a68,68,0,1,1,71.9,0C164.6,164.44,183.18,177.07,198.13,194.85ZM108,152a52,52,0,1,0-52-52A52.06,52.06,0,0,0,108,152Z"/></symbol><symbol id="p-broom" viewBox="0 0 256 256"><path d="M192.8,165.12,43.93,105.57A110.88,110.88,0,0,1,61.47,82.38a8,8,0,0,1,8.67-1.81L95.52,90.85a16,16,0,0,0,20.82-9l21-53.1c4.15-10,15.47-15.33,25.63-11.53a20,20,0,0,1,11.51,26.39L153.13,96.71a16,16,0,0,0,8.93,20.75L187,127.3a8,8,0,0,1,5,7.43V152A104.58,104.58,0,0,0,192.8,165.12Z" opacity="0.2"/><path d="M235.5,216.81c-22.56-11-35.5-34.58-35.5-64.8V134.73a15.94,15.94,0,0,0-10.09-14.87L165,110a8,8,0,0,1-4.48-10.34l21.32-53a28,28,0,0,0-16.1-37,28.14,28.14,0,0,0-35.82,16,.61.61,0,0,0,0,.12L108.9,79a8,8,0,0,1-10.37,4.49L73.11,73.14A15.89,15.89,0,0,0,55.74,76.8C34.68,98.45,24,123.75,24,152a111.45,111.45,0,0,0,31.18,77.53A8,8,0,0,0,61,232H232a8,8,0,0,0,3.5-15.19ZM67.14,88l25.41,10.3a24,24,0,0,0,31.23-13.45l21-53c2.56-6.11,9.47-9.27,15.43-7a12,12,0,0,1,6.88,15.92L145.69,93.76a24,24,0,0,0,13.43,31.14L184,134.73V152c0,.33,0,.66,0,1L55.77,101.71A108.84,108.84,0,0,1,67.14,88Zm48,128a87.53,87.53,0,0,1-24.34-42,8,8,0,0,0-15.49,4,105.16,105.16,0,0,0,18.36,38H64.44A95.54,95.54,0,0,1,40,152a85.9,85.9,0,0,1,7.73-36.29l137.8,55.12c3,18,10.56,33.48,21.89,45.16Z"/></symbol><symbol id="p-sneaker" viewBox="0 0 256 256"><path d="M248,167.06V168H32V75.54A8,8,0,0,1,37.27,68L113,40.48a8,8,0,0,1,10,4.27L146.27,99.1a32,32,0,0,0,19.12,17.36l60.73,20.25A32,32,0,0,1,248,167.06Z" opacity="0.2"/><path d="M228.65,129.11l-60.73-20.24a24,24,0,0,1-14.32-13L130.39,41.6s0-.07,0-.1A16,16,0,0,0,110.25,33L34.53,60.49A16.05,16.05,0,0,0,24,75.53V192a16,16,0,0,0,16,16H240a16,16,0,0,0,16-16V167.06A40,40,0,0,0,228.65,129.11ZM40,75.53,115.72,48l7.11,16.63-21.56,7.85A8,8,0,0,0,104,88a7.91,7.91,0,0,0,2.73-.49l22.4-8.14,4.74,11.07-16.6,6A8,8,0,0,0,120,112a7.91,7.91,0,0,0,2.73-.49l17.6-6.4a40.06,40.06,0,0,0,7.68,10l-14.74,5.36A8,8,0,0,0,136,136a8.14,8.14,0,0,0,2.73-.48l28-10.18,56.87,18.95A24,24,0,0,1,238.93,160H40ZM240,192H40V176H240Z"/></symbol><symbol id="p-chat-teardrop-dots" viewBox="0 0 256 256"><path d="M224,124h0a92,92,0,0,1-92,92H48a8,8,0,0,1-8-8V124a92,92,0,0,1,92-92h0A92,92,0,0,1,224,124Z" opacity="0.2"/><path d="M132,24A100.11,100.11,0,0,0,32,124v84a16,16,0,0,0,16,16h84a100,100,0,0,0,0-200Zm0,184H48V124a84,84,0,1,1,84,84Zm12-80a12,12,0,1,1-12-12A12,12,0,0,1,144,128Zm-44,0a12,12,0,1,1-12-12A12,12,0,0,1,100,128Zm88,0a12,12,0,1,1-12-12A12,12,0,0,1,188,128Z"/></symbol><symbol id="p-heart" viewBox="0 0 256 256"><path d="M232,102c0,66-104,122-104,122S24,168,24,102A54,54,0,0,1,78,48c22.59,0,41.94,12.31,50,32,8.06-19.69,27.41-32,50-32A54,54,0,0,1,232,102Z" opacity="0.2"/><path d="M178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,70,103.79,126.66,108.21,129a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46C224,155.61,146.24,204.15,128,214.8Z"/></symbol><symbol id="p-hammer" viewBox="0 0 256 256"><path d="M245.66,129,217,157.66a8,8,0,0,1-11.3,0L168.1,120l-28,28-32-32,28-28L80,31.78a87.81,87.81,0,0,1,98.31,18l67.35,67.89A8,8,0,0,1,245.66,129Z" opacity="0.2"/><path d="M251.34,112,183.88,44.08a96.1,96.1,0,0,0-135.77,0l-.09.09L34.25,58.4A8,8,0,0,0,45.74,69.53L59.47,55.35a79.92,79.92,0,0,1,18.71-13.9L124.68,88l-96,96a16,16,0,0,0,0,22.63l20.69,20.69a16,16,0,0,0,22.63,0l96-96,14.34,14.34h0L200,163.3a16,16,0,0,0,22.63,0l28.69-28.69A16,16,0,0,0,251.34,112ZM60.68,216,40,195.31l68-68L128.68,148ZM162.34,114.32,140,136.67,119.31,116l22.35-22.35a8,8,0,0,0,0-11.32L94.32,35a80,80,0,0,1,78.23,20.41l44.22,44.51L188,128.66l-14.34-14.34A8,8,0,0,0,162.34,114.32Zm49,37.66-12-12L228,111.25l12,12Z"/></symbol><symbol id="p-phone-call" viewBox="0 0 256 256"><path d="M215.94,182.08A48.33,48.33,0,0,1,168,224,136,136,0,0,1,32,88,48.33,48.33,0,0,1,73.92,40.06a8,8,0,0,1,8.3,4.8l21.13,47.2a8,8,0,0,1-.66,7.53L81.32,125a7.93,7.93,0,0,0-.54,7.81c8.27,16.93,25.77,34.22,42.75,42.41a7.92,7.92,0,0,0,7.83-.59l25-21.3a8,8,0,0,1,7.59-.69l47.16,21.13A8,8,0,0,1,215.94,182.08Z" opacity="0.2"/><path d="M144.27,45.93a8,8,0,0,1,9.8-5.66,86.22,86.22,0,0,1,61.66,61.66,8,8,0,0,1-5.66,9.8A8.23,8.23,0,0,1,208,112a8,8,0,0,1-7.73-5.94,70.35,70.35,0,0,0-50.33-50.33A8,8,0,0,1,144.27,45.93Zm-2.33,41.8c13.79,3.68,22.65,12.54,26.33,26.33A8,8,0,0,0,176,120a8.23,8.23,0,0,0,2.07-.27,8,8,0,0,0,5.66-9.8c-5.12-19.16-18.5-32.54-37.66-37.66a8,8,0,1,0-4.13,15.46Zm81.94,95.35A56.26,56.26,0,0,1,168,232C88.6,232,24,167.4,24,88A56.26,56.26,0,0,1,72.92,32.12a16,16,0,0,1,16.62,9.52l21.12,47.15,0,.12A16,16,0,0,1,109.39,104c-.18.27-.37.52-.57.77L88,129.45c7.49,15.22,23.41,31,38.83,38.51l24.34-20.71a8.12,8.12,0,0,1,.75-.56,16,16,0,0,1,15.17-1.4l.13.06,47.11,21.11A16,16,0,0,1,223.88,183.08Zm-15.88-2s-.07,0-.11,0h0l-47-21.05-24.35,20.71a8.44,8.44,0,0,1-.74.56,16,16,0,0,1-15.75,1.14c-18.73-9.05-37.4-27.58-46.46-46.11a16,16,0,0,1,1-15.7,6.13,6.13,0,0,1,.57-.77L96,95.15l-21-47a.61.61,0,0,1,0-.12A40.2,40.2,0,0,0,40,88,128.14,128.14,0,0,0,168,216,40.21,40.21,0,0,0,208,181.07Z"/></symbol><symbol id="p-users-three" viewBox="0 0 256 256"><path d="M168,144a40,40,0,1,1-40-40A40,40,0,0,1,168,144ZM64,56A32,32,0,1,0,96,88,32,32,0,0,0,64,56Zm128,0a32,32,0,1,0,32,32A32,32,0,0,0,192,56Z" opacity="0.2"/><path d="M244.8,150.4a8,8,0,0,1-11.2-1.6A51.6,51.6,0,0,0,192,128a8,8,0,0,1,0-16,24,24,0,1,0-23.24-30,8,8,0,1,1-15.5-4A40,40,0,1,1,219,117.51a67.94,67.94,0,0,1,27.43,21.68A8,8,0,0,1,244.8,150.4ZM190.92,212a8,8,0,1,1-13.85,8,57,57,0,0,0-98.15,0,8,8,0,1,1-13.84-8,72.06,72.06,0,0,1,33.74-29.92,48,48,0,1,1,58.36,0A72.06,72.06,0,0,1,190.92,212ZM128,176a32,32,0,1,0-32-32A32,32,0,0,0,128,176ZM72,120a8,8,0,0,0-8-8A24,24,0,1,1,87.24,82a8,8,0,1,0,15.5-4A40,40,0,1,0,37,117.51,67.94,67.94,0,0,0,9.6,139.19a8,8,0,1,0,12.8,9.61A51.6,51.6,0,0,1,64,128,8,8,0,0,0,72,120Z"/></symbol><symbol id="p-music-notes" viewBox="0 0 256 256"><path d="M208,164a28,28,0,1,1-28-28A28,28,0,0,1,208,164ZM52,168a28,28,0,1,0,28,28A28,28,0,0,0,52,168Z" opacity="0.2"/><path d="M212.92,17.69a8,8,0,0,0-6.86-1.45l-128,32A8,8,0,0,0,72,56V166.08A36,36,0,1,0,88,196V110.25l112-28v51.83A36,36,0,1,0,216,164V24A8,8,0,0,0,212.92,17.69ZM52,216a20,20,0,1,1,20-20A20,20,0,0,1,52,216ZM88,93.75V62.25l112-28v31.5ZM180,184a20,20,0,1,1,20-20A20,20,0,0,1,180,184Z"/></symbol><symbol id="p-hand-heart" viewBox="0 0 256 256"><path d="M16,152H48v56H16a8,8,0,0,1-8-8V160A8,8,0,0,1,16,152ZM192.54,40A39.12,39.12,0,0,0,156,64a39.12,39.12,0,0,0-36.54-24C97.67,40,80,58.31,80,80c0,14.56,7,27.71,16.73,40H140a20,20,0,0,1,0,40h4l37.78-8.68C203.82,135.07,232,109.23,232,80,232,58.31,214.33,40,192.54,40Z" opacity="0.2"/><path d="M230.33,141.06a24.34,24.34,0,0,0-18.61-4.77C230.5,117.33,240,98.48,240,80c0-26.47-21.29-48-47.46-48A47.58,47.58,0,0,0,156,48.75,47.58,47.58,0,0,0,119.46,32C93.29,32,72,53.53,72,80c0,11,3.24,21.69,10.06,33a31.87,31.87,0,0,0-14.75,8.4L44.69,144H16A16,16,0,0,0,0,160v40a16,16,0,0,0,16,16H120a7.93,7.93,0,0,0,1.94-.24l64-16a6.94,6.94,0,0,0,1.19-.4L226,182.82l.44-.2a24.6,24.6,0,0,0,3.93-41.56ZM119.46,48A31.15,31.15,0,0,1,148.6,67a8,8,0,0,0,14.8,0,31.15,31.15,0,0,1,29.14-19C209.59,48,224,62.65,224,80c0,19.51-15.79,41.58-45.66,63.9l-11.09,2.55A28,28,0,0,0,140,112H100.68C92.05,100.36,88,90.12,88,80,88,62.65,102.41,48,119.46,48ZM16,160H40v40H16Zm203.43,8.21-38,16.18L119,200H56V155.31l22.63-22.62A15.86,15.86,0,0,1,89.94,128H140a12,12,0,0,1,0,24H112a8,8,0,0,0,0,16h32a8.32,8.32,0,0,0,1.79-.2l67-15.41.31-.08a8.6,8.6,0,0,1,6.3,15.9Z"/></symbol><symbol id="p-star-four" viewBox="0 0 256 256"><path d="M226.76,135.48l-66.94,24.34-24.34,66.94a8,8,0,0,1-15,0L96.18,159.82,29.24,135.48a8,8,0,0,1,0-15L96.18,96.18l24.34-66.94a8,8,0,0,1,15,0l24.34,66.94,66.94,24.34A8,8,0,0,1,226.76,135.48Z" opacity="0.2"/><path d="M229.5,113,166.06,89.94,143,26.5a16,16,0,0,0-30,0L89.94,89.94,26.5,113a16,16,0,0,0,0,30l63.44,23.07L113,229.5a16,16,0,0,0,30,0l23.07-63.44L229.5,143a16,16,0,0,0,0-30ZM157.08,152.3a8,8,0,0,0-4.78,4.78L128,223.9l-24.3-66.82a8,8,0,0,0-4.78-4.78L32.1,128l66.82-24.3a8,8,0,0,0,4.78-4.78L128,32.1l24.3,66.82a8,8,0,0,0,4.78,4.78L223.9,128Z"/></symbol></svg>
+<header class="hero"><div id="lights"></div><div class="in"><div><div class="kick"><svg class="ic" aria-hidden="true"><use href="#i-party-popper"/></svg>House party fantasy</div><h1>Drafted</h1></div><div class="hud"><button id="snd" aria-label="Sound"></button><span class="badge" id="phase"></span></div></div></header>
+<div class="band" aria-hidden="true"><div class="track"><span>Drama = points</span><svg class="ic fill" aria-hidden="true"><use href="#i-star"/></svg><span>£20m budget</span><svg class="ic fill" aria-hidden="true"><use href="#i-star"/></svg><span>Five players</span><svg class="ic fill" aria-hidden="true"><use href="#i-star"/></svg><span>Captain scores double</span><svg class="ic fill" aria-hidden="true"><use href="#i-star"/></svg><span>2 high tier = ×2 boost</span><svg class="ic fill" aria-hidden="true"><use href="#i-star"/></svg><span>3 medium in a row = Double pick</span><svg class="ic fill" aria-hidden="true"><use href="#i-star"/></svg><span>Full lower set +15</span><svg class="ic fill" aria-hidden="true"><use href="#i-star"/></svg><span>Squads secret till kickoff</span><svg class="ic fill" aria-hidden="true"><use href="#i-star"/></svg><span>Snake draft</span><svg class="ic fill" aria-hidden="true"><use href="#i-star"/></svg><span>Drama = points</span><svg class="ic fill" aria-hidden="true"><use href="#i-star"/></svg><span>£20m budget</span><svg class="ic fill" aria-hidden="true"><use href="#i-star"/></svg><span>Five players</span><svg class="ic fill" aria-hidden="true"><use href="#i-star"/></svg><span>Captain scores double</span><svg class="ic fill" aria-hidden="true"><use href="#i-star"/></svg><span>2 high tier = ×2 boost</span><svg class="ic fill" aria-hidden="true"><use href="#i-star"/></svg><span>3 medium in a row = Double pick</span><svg class="ic fill" aria-hidden="true"><use href="#i-star"/></svg><span>Full lower set +15</span><svg class="ic fill" aria-hidden="true"><use href="#i-star"/></svg><span>Squads secret till kickoff</span><svg class="ic fill" aria-hidden="true"><use href="#i-star"/></svg><span>Snake draft</span><svg class="ic fill" aria-hidden="true"><use href="#i-star"/></svg></div></div>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="layer"></div>
+<script>
+{
+/* ======= EDIT THE DEFAULTS HERE ======= */
+const BUDGET = 20, SQUAD = 5, PICK_SECONDS = 45;
+const DEFAULT_EVENTS = [
+  ['Holes (accidental only)', 15, 'Top tier'],
+  ['Heated argument', 8, 'High tier'],
+  ['Secret revealed or caught in a lie', 8, 'High tier'],
+  ['Ex shows up or gets mentioned and the room goes quiet', 8, 'High tier'],
+  ['Vegetables', 7, 'Medium tier'],
+  ['Too drunk (witnessed funny moment)', 6, 'Medium tier'],
+  ['Passes out on the floor', 6, 'Medium tier'],
+  ['Cries at the party', 6, 'Medium tier'],
+  ['Locks themselves in the bathroom', 6, 'Medium tier'],
+  ['Uninvited guest arrives with them', 6, 'Medium tier'],
+  ['Someone else has to clean up after them', 6, 'Medium tier'],
+  ['Loses a phone, wallet, or shoe', 6, 'Medium tier'],
+  ['Starts a group chat beef', 6, 'Medium tier'],
+  ['Kiss or snog', 5, 'Lower tier'],
+  ['Breaking something small', 5, 'Lower tier'],
+  ['Dramatic phone call outside', 4, 'Lower tier'],
+  ['Stranger conversation lasting over an hour', 4, 'Lower tier'],
+  ['Picks a fight with the music', 4, 'Lower tier'],
+  ['Drunk, friendly "I love you" (each time)', 2, 'Per-occurrence'],
+];
+const TIERS = ['Top tier','High tier','Medium tier','Lower tier','Per-occurrence'];
+const DEFAULT_PLAYERS = `Guest 1 5.5, Guest 2 4.5, Guest 3 2.5, Guest 4 5.5, Guest 5 5.0, Guest 6 4.5, Guest 7 5.0, Guest 8 5.0, Guest 9 5.5, Guest 10 3.0, Guest 11 3.0, Guest 12 4.0, Guest 13 5.0, Guest 14 4.0, Guest 15 4.5, Guest 16 4.5, Guest 17 3.5, Guest 18 2.5, Guest 19 5.0, Guest 20 4.5, Guest 21 2.0, Guest 22 2.5, Guest 23 1.5, Guest 24 5.0, Guest 25 6.0, Guest 26 1.5, Guest 27 3.5, Guest 28 6.0, Guest 29 3.0, Guest 30 2.5, Guest 31 2.5, Guest 32 6.5, Guest 33 3.0, Guest 34 4.5, Guest 35 4.5, Guest 36 4.0, Guest 37 2.5, Guest 38 1.5, Guest 39 4.5, Guest 40 2.5, Guest 41 4.0, Guest 42 5.5, Guest 43 6.0, Guest 44 5.0, Guest 45 5.0, Guest 46 6.5, Guest 47 5.0, Guest 48 5.0, Guest 49 4.5, Guest 50 3.0, Guest 51 5.0, Guest 52 5.0, Guest 53 3.5, Guest 54 1.5, Guest 55 2.0, Guest 56 4.5, Guest 57 3.5, Guest 58 1.5`;
+/* ===================================== */
+
+const KEY = 'pfl-state-v1';
+const MAX_M = 16;
+// Managers can join during setup, or in the draft until the first pick is made
+const canAddM = () => S.phase === 'setup' || (S.phase === 'draft' && S.draft && !S.draft.n && !S.draft.deadline && !S.draft.capFor);
+const uid = () => Math.random().toString(36).slice(2, 9);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const m = n => '£' + (Math.round(n * 10) / 10).toFixed(1) + 'm';
+const tenths = n => Math.round(n * 10);
+const norm = s => s.trim().toLowerCase().replace(/\s+/g, ' ');
+
+function fresh() {
+  return {
+    phase: 'setup', // setup | draft | reveal | live
+    players: DEFAULT_PLAYERS.split(',').map(s => { const t = s.trim(); const i = t.lastIndexOf(' '); return { id: uid(), name: t.slice(0, i), price: +t.slice(i + 1) }; }),
+    events: DEFAULT_EVENTS.map(([name, pts, tier]) => ({ id: uid(), name, pts, tier })),
+    managers: [],
+    log: [],
+  };
+}
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch { S = fresh(); }
+// Random mode: rotations of a shuffled order, so each manager gets a different pick number each round
+function randRounds(o) { const sh = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const b = sh(o), n = b.length, off = sh([...Array(n).keys()]); return Array.from({ length: SQUAD }, (_, r) => b.map((_, i) => b[(i + off[r % n]) % n])); }
+function startDraft() { S.phase = 'draft'; const o = S.managers.map(x => x.id), md = S.draftMode || 'snake'; S.draft = { order: o, n: 0, deadline: null, capFor: null, mode: md, rounds: md === 'random' ? randRounds(o) : null }; S.managers.forEach(x => Object.assign(x, { squad: [], captain: null, locked: false })); }
+if (S.phase === 'draft' && !S.draft) startDraft();
+const secs = () => S.pickSecs || PICK_SECONDS;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+
+// UI-only state (not saved)
+const U = { drafter: null, sort: 'price', sheet: null, sel: null, q: '', dq: '', showAll: false, revealed: 0 };
+
+const P = id => S.players.find(p => p.id === id);
+const E = id => S.events.find(e => e.id === id);
+const selfId = mg => mg.selfId === 'none' ? null : mg.selfId || (S.players.find(p => norm(p.name) === norm(mg.name)) || {}).id;
+// Managers who are neither linked to a guest nor marked as not on the list: the draft waits for them
+const unlinked = () => S.managers.filter(mg => mg.selfId !== 'none' && !selfId(mg));
+const cost = ids => ids.reduce((a, id) => a + tenths(P(id)?.price || 0), 0) / 10;
+
+/* ---------- boosts: worked out from the event log every time, so Undo always unwinds them ----------
+   High tier: a guest's 2nd high-tier event and every one after it scores double.
+   Medium tier: 3 medium-tier events in a row for one guest unlocks a Double pick for each manager who drafted them:
+     the manager chooses one of their non-captain players to score double from then on.
+   Lower tier: a guest who does every lower-tier event gets a one-off +15 bonus.
+   Per-occurrence: the 5th repeat of the same event and every one after it scores double.
+   Boosts multiply with the captain and with Double picks. */
+const HIGH_BOOST_AT = 2, STREAK = 3, FULL_SET_BONUS = 15, REPEAT_AT = 5;
+const tierOf = l => l.tier || (S.events.find(e => e.name === l.ev) || {}).tier;
+function score(log = S.log) {
+  const eff = {}, bonus = {}, tags = {}, trig = [], g = {};
+  const lower = S.events.filter(e => e.tier === 'Lower tier').map(e => e.name);
+  for (const l of log) {
+    const x = g[l.pid] ||= { high: 0, streak: 0, rep: {}, low: new Set(), full: false }, t = tierOf(l); let m = 1; tags[l.id] = [];
+    if (t === 'High tier' && ++x.high >= HIGH_BOOST_AT) { m *= 2; tags[l.id].push('boost'); if (x.high === HIGH_BOOST_AT) trig.push({ kind: 'high', logId: l.id, pid: l.pid }); }
+    if (t === 'Per-occurrence') { const n = x.rep[l.ev] = (x.rep[l.ev] || 0) + 1; if (n >= REPEAT_AT) { m *= 2; tags[l.id].push('repeat'); if (n === REPEAT_AT) trig.push({ kind: 'repeat', logId: l.id, pid: l.pid, ev: l.ev }); } }
+    if (t === 'Medium tier') { if (++x.streak === STREAK) { x.streak = 0; trig.push({ kind: 'streak', logId: l.id, pid: l.pid }); } } else x.streak = 0;
+    if (t === 'Lower tier' && lower.includes(l.ev)) { x.low.add(l.ev); if (!x.full && lower.every(n => x.low.has(n))) { x.full = true; bonus[l.id] = FULL_SET_BONUS; trig.push({ kind: 'full', logId: l.id, pid: l.pid }); } }
+    eff[l.id] = l.pts * m;
+  }
+  return { eff, bonus, tags, trig, g, lower };
+}
+const entryPts = (l, sc) => (sc.eff[l.id] ?? l.pts) + (sc.bonus[l.id] || 0);
+// Double picks that are live for a manager: each one must still match a streak in the log
+const doubles = (mg, sc = score(), log = S.log) => (S.picks || []).filter(p => p.mid === mg.id && sc.trig.some(t => t.kind === 'streak' && t.logId === p.logId && mg.squad.includes(t.pid)))
+  .map(p => ({ pid: p.pid, from: log.findIndex(l => l.id === p.logId) })).filter(p => p.from >= 0);
+const eligible = mg => { const d = doubles(mg).map(x => x.pid); return mg.squad.filter(id => id !== mg.captain && !d.includes(id)); };
+function pending(sc = score()) {
+  const out = [];
+  for (const t of sc.trig) if (t.kind === 'streak') for (const mg of S.managers)
+    if (mg.squad.includes(t.pid) && !(S.picks || []).some(p => p.mid === mg.id && p.logId === t.logId) && eligible(mg).length) out.push({ mid: mg.id, logId: t.logId, pid: t.pid });
+  return out;
+}
+function playerPts(log = S.log) {
+  const t = {}, sc = score(log);
+  for (const l of log) t[l.pid] = (t[l.pid] || 0) + entryPts(l, sc);
+  return t;
+}
+function table(log = S.log) {
+  const sc = score(log);
+  return S.managers.map(mg => {
+    const ds = doubles(mg, sc, log);
+    const rows = mg.squad.map(id => { const cap = id === mg.captain; let base = 0, pts = 0;
+      log.forEach((l, i) => { if (l.pid !== id) return; const v = entryPts(l, sc); base += v; pts += v * (cap ? 2 : 1) * 2 ** ds.filter(d => d.pid === id && i > d.from).length; });
+      return { id, base, cap, dbl: ds.filter(d => d.pid === id).length, pts }; })
+      .sort((a, b) => b.pts - a.pts);
+    return { mg, rows, total: rows.reduce((a, r) => a + r.pts, 0) };
+  }).sort((a, b) => b.total - a.total);
+}
+// multiplier the next event for this guest would get from their own boosts
+function nextBoost(pid, e, sc = score()) { const x = sc.g[pid]; if (!x) return 1;
+  if (e.tier === 'High tier' && x.high + 1 >= HIGH_BOOST_AT) return 2;
+  if (e.tier === 'Per-occurrence' && (x.rep[e.name] || 0) + 1 >= REPEAT_AT) return 2; return 1; }
+
+/* ---------- engagement helpers (display only: they never change scores) ---------- */
+const HOT_N = 3, HOT_MINS = 30, MILESTONES = [25, 50, 75, 100, 150, 200, 250, 300, 400, 500];
+const rankMap = tb => { const r = {}; let k = 0, pv = null; tb.forEach((x, i) => { if (x.total !== pv) k = i + 1; pv = x.total; r[x.mg.id] = k; }); return r; };
+const hotCount = (pid, log = S.log, now = Date.now()) => log.filter(l => l.pid === pid && l.t > now - HOT_MINS * 60000).length;
+const isHot = (pid, log, now) => hotCount(pid, log, now) >= HOT_N;
+const fire = pid => isHot(pid) ? ` <span class="fire" title="On fire">${ic('flame', 'fill')}</span>` : '';
+const mult = (mg, pid) => mg.squad.includes(pid) ? (mg.captain === pid ? 2 : 1) * 2 ** doubles(mg).filter(d => d.pid === pid).length : 0;
+// The smallest single event that takes manager r past the manager above (shared players count for both sides)
+function chase(r, above) {
+  const gap = above.total - r.total; let best = null;
+  for (const id of r.mg.squad) {
+    const net = mult(r.mg, id) - mult(above.mg, id); if (net <= 0) continue;
+    const sc = score(); for (const e of S.events) { if (e.pts <= 0) continue; const g = e.pts * net * nextBoost(id, e, sc); if (g > gap && (!best || g < best.g)) best = { g, id, e }; }
+  }
+  return { gap, best };
+}
+function ticker() {
+  const ls = S.log.slice(-10).reverse(); if (!ls.length) return ''; const sc = score();
+  const it = ls.map((l, i) => `<span>${i ? '' : '<span class="live">LIVE</span> '}<b>${esc(P(l.pid)?.name || '?')}</b> ${l.pts > 0 ? '+' : ''}${entryPts(l, sc)}${sc.tags[l.id]?.length ? ' ⚡' : ''} · ${esc(l.ev)}</span>`).join('');
+  return `<div class="ticker" role="marquee" aria-label="Latest events"><div class="track" style="--dur:${Math.max(14, ls.length * 6)}s">${it}${it}</div></div>`;
+}
+function seenBoard() {
+  const c = {}; S.log.forEach(l => c[l.ev] = (c[l.ev] || 0) + 1);
+  const evs = TIERS.flatMap(t => S.events.filter(e => e.tier === t));
+  return { seen: evs.filter(e => c[e.name]).length, total: evs.length, html: evs.map(e => c[e.name]
+    ? `<span class="chipx on">${stk(e, 'sm')}${esc(e.name)}${c[e.name] > 1 ? ` ×${c[e.name]}` : ''}</span>` : `<span class="chipx">${stk(e, 'sm')}${esc(e.name)}</span>`).join('') };
+}
+/* ---------- look: avatars, colours, event stickers ---------- */
+const MC = ['#ff2e88', '#2236ff', '#00a35c', '#ff7a00', '#8b3dff', '#0097b8', '#d81b60', '#b08800', '#5b6cff', '#e8590c', '#7b2ff7', '#00897b', '#c2185b', '#2e7d32', '#6d4c41', '#455a64'];
+const mc = mg => MC[Math.max(0, S.managers.indexOf(mg)) % MC.length];
+const ini = n => String(n).trim().split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase();
+const av = (mg, c = '') => `<span class="av ${c}${mg.emo ? ' emo' : ''}" style="--c:${mc(mg)}" aria-hidden="true">${mg.emo ? esc(mg.emo) : esc(ini(mg.name))}</span>`;
+const hue = s => [...String(s)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 360, 7);
+const GC = ['#ff2e88', '#2236ff', '#00a35c', '#ff7a00', '#8b3dff', '#0097b8', '#d81b60', '#5b6cff', '#e8590c', '#7b2ff7', '#00897b', '#c2185b'];
+const gav = (p, c = '') => `<span class="av ${c}" style="--c:${GC[hue(p?.name || '?') % GC.length]}" aria-hidden="true">${esc(ini(p?.name || '?'))}</span>`;
+// Phosphor duotone sticker for each default event; anything new gets a star
+const EVI = [['holes', 'lightning'], ['argument', 'megaphone'], ['secret', 'detective'], ['ex shows', 'heart-break'], ['vegetable', 'carrot'], ['too drunk', 'beer-stein'], ['passes out', 'bed'], ['cries', 'smiley-sad'], ['bathroom', 'lock'], ['uninvited', 'user-plus'], ['clean up', 'broom'], ['loses', 'sneaker'], ['group chat', 'chat-teardrop-dots'], ['kiss', 'heart'], ['breaking', 'hammer'], ['phone call', 'phone-call'], ['stranger', 'users-three'], ['music', 'music-notes'], ['love you', 'hand-heart']];
+const evIcon = n => (EVI.find(([k]) => n.toLowerCase().includes(k)) || [0, 'star-four'])[1];
+const evNamed = n => S.events.find(e => e.name === n) || { name: n, tier: '' };
+const stk = (ev, c = '') => `<span class="stk t${Math.max(0, TIERS.indexOf(ev.tier))} ${c}" aria-hidden="true"><svg class="ph"><use href="#p-${evIcon(ev.name)}"/></svg></span>`;
+const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Animate.css helper: plays one named animation on an element, then cleans up
+function anim(el, name, speed, delay) {
+  if (!el || RM()) return;
+  const cls = ['animate__animated', 'animate__' + name]; if (speed) cls.push('animate__' + speed);
+  el.classList.remove(...cls); void el.offsetWidth; if (delay) el.style.animationDelay = delay + 'ms'; el.classList.add(...cls);
+  const done = e => { if (e.target !== el) return; el.classList.remove(...cls); el.style.animationDelay = ''; el.removeEventListener('animationend', done); };
+  el.addEventListener('animationend', done);
+}
+// libraries load from CDNs; wait for each, and carry on without it if it never comes
+const lib = (test, fn, n = 80) => { const v = test(); if (v) fn(v); else if (n) setTimeout(() => lib(test, fn, n - 1), 250); };
+let AA = null; // formkit/auto-animate (MIT)
+import('https://cdn.jsdelivr.net/npm/@formkit/auto-animate@0.11.0/index.min.js').then(x => AA = x.default || x.autoAnimate).catch(() => {});
+// tsparticles/tsparticles slim (MIT): drifting party lights behind the title
+const LIGHTS = ['#ff2e88', '#ffd400', '#7d8bff', '#00d084'];
+lib(() => !RM() && window.tsParticles && (window.loadSlim || window.__tsParticlesInternals?.bundles?.slim?.loadSlim), async ls => {
+  try { await ls(tsParticles); await tsParticles.load({ id: 'lights', options: {
+    fullScreen: { enable: false }, background: { color: 'transparent' }, fpsLimit: 30, detectRetina: true,
+    particles: { number: { value: 26 }, paint: { color: { value: LIGHTS }, fill: { enable: true } }, color: { value: LIGHTS }, shape: { type: 'circle' },
+      opacity: { value: { min: .12, max: .55 }, animation: { enable: true, speed: .6, sync: false } },
+      size: { value: { min: 3, max: 16 }, animation: { enable: true, speed: 3, sync: false } },
+      move: { enable: true, speed: .7, direction: 'top', random: true, straight: false, outModes: { default: 'out' } } } } }); } catch {}
+});
+/* ---------- sound: every effect is synthesised live with the Web Audio API (no files, works offline) ---------- */
+const SND_KEY = 'pfl-sound';
+let AC = null, OUT = null, muted = (() => { try { return localStorage.getItem(SND_KEY) === 'off'; } catch { return false; } })();
+function ac() {
+  if (muted) return null;
+  try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); const comp = AC.createDynamicsCompressor(); OUT = AC.createGain(); OUT.gain.value = .6; OUT.connect(comp); comp.connect(AC.destination); }
+    if (AC.state === 'suspended') AC.resume(); return AC; } catch { return null; }
+}
+const hz = n => 440 * 2 ** ((n - 69) / 12); // MIDI note number to frequency
+function tone(f, at, dur, { type = 'sine', vol = .25, to, attack = .005, detune = 0 } = {}) {
+  const c = ac(); if (!c) return; const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.detune.value = detune; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(OUT); o.start(t); o.stop(t + dur + .03);
+}
+let NB = null;
+function noise(at, dur, { vol = .2, f = 2000, to, q = 1, type = 'bandpass', attack = .005 } = {}) {
+  const c = ac(); if (!c) return; const t = c.currentTime + at;
+  if (!NB) { NB = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = NB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const src = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); src.buffer = NB; src.loop = true;
+  fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f, t); if (to) fl.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  src.connect(fl); fl.connect(g); g.connect(OUT); src.start(t); src.stop(t + dur + .03);
+}
+const PENTA = [0, 2, 4, 7, 9]; const scale = i => 72 + 12 * Math.floor(i / 5) + PENTA[((i % 5) + 5) % 5];
+const SFX = {
+  tap: () => tone(1100, 0, .045, { type: 'triangle', vol: .07, to: 700 }),
+  swoosh: () => noise(0, .22, { vol: .12, f: 500, to: 3500, q: .8 }),
+  whoosh: () => { noise(0, .45, { vol: .2, f: 300, to: 5000, q: 1.2 }); tone(220, 0, .4, { type: 'sine', vol: .08, to: 880 }); },
+  undo: () => { tone(700, 0, .12, { type: 'triangle', vol: .18, to: 350 }); tone(520, .08, .14, { type: 'triangle', vol: .12, to: 260 }); },
+  // draft
+  start: () => [0, 4, 7, 12].forEach((n, i) => tone(hz(67 + n), i * .06, .18, { type: 'square', vol: .07 })),
+  pick: () => { tone(160, 0, .16, { vol: .5, to: 55 }); noise(0, .06, { vol: .15, f: 1200 }); tone(hz(88), .05, .3, { type: 'triangle', vol: .16 }); tone(hz(93), .1, .4, { type: 'triangle', vol: .14 }); },
+  tick: s => { tone(s <= 5 ? 1500 : 1050, 0, .05, { type: 'square', vol: s <= 5 ? .1 : .06 }); if (s <= 3) tone(s <= 5 ? 750 : 525, .0, .08, { type: 'sine', vol: .12 }); },
+  buzzer: () => { tone(98, 0, .7, { type: 'sawtooth', vol: .2 }); tone(104, 0, .7, { type: 'sawtooth', vol: .2 }); },
+  lock: () => { tone(hz(60), 0, .12, { type: 'square', vol: .1 }); tone(hz(67), .09, .12, { type: 'square', vol: .1 }); tone(hz(72), .18, .35, { type: 'square', vol: .1 }); noise(.18, .15, { vol: .1, f: 6000, type: 'highpass' }); },
+  // kickoff
+  drumroll: dur => { for (let t = 0, gap = .09; t < dur; t += gap, gap = Math.max(.035, gap * .93)) noise(t, .06, { vol: .08 + .14 * t / dur, f: 900, q: .7 }); },
+  tada: () => { [60, 64, 67, 72].forEach(n => { tone(hz(n), 0, .9, { type: 'sawtooth', vol: .05, detune: -6 }); tone(hz(n), 0, .9, { type: 'square', vol: .04, detune: 6 }); }); noise(0, 1, { vol: .14, f: 8000, type: 'highpass', attack: .002 }); },
+  horn: () => [0, .28, .56].forEach((t, i) => [0, 7, 12].forEach(n => tone(hz(70 + n), t, i === 2 ? .7 : .22, { type: 'sawtooth', vol: .07, detune: i * 4 }))),
+  // scoring: coin run whose length grows with the points, pitched higher each time in a quick combo
+  coin: (pts, step = 0, cap = false) => {
+    const n = Math.min(6, 1 + Math.ceil(Math.abs(pts) / 3)), base = Math.min(step, 6) * 2;
+    if (pts < 0) { tone(400, 0, .35, { type: 'square', vol: .1, to: 120 }); return; }
+    for (let i = 0; i < n; i++) tone(hz(scale(base + i)), i * .055, .16, { type: 'square', vol: .07 });
+    const end = n * .055; tone(hz(scale(base + n) + 12), end, .45, { type: 'triangle', vol: .14 }); noise(end, .3, { vol: .05, f: 9000, type: 'highpass' });
+    if (cap) { tone(hz(scale(base + n) + 19), end + .1, .5, { type: 'triangle', vol: .12 }); tone(hz(scale(base + n) + 24), end + .18, .55, { type: 'sine', vol: .12 }); }
+  },
+  fanfare: () => { [[0, 0], [4, .1], [7, .2], [12, .3]].forEach(([n, t]) => tone(hz(67 + n), t, .2, { type: 'square', vol: .08 })); [67, 71, 74, 79].forEach(n => tone(hz(n), .42, .8, { type: 'sawtooth', vol: .045 })); },
+  crown: () => { SFX.fanfare(); [[79, .95], [83, 1.05], [86, 1.15], [91, 1.25]].forEach(([n, t]) => tone(hz(n), t, .5, { type: 'triangle', vol: .11 })); noise(.42, 1.2, { vol: .1, f: 7000, type: 'highpass' }); },
+  fire: () => { noise(0, .6, { vol: .25, f: 200, to: 4000, q: .6 }); for (let i = 0; i < 14; i++) noise(.25 + Math.random() * .8, .03, { vol: .12, f: 2500 + Math.random() * 3000, q: 4 }); tone(110, 0, .6, { type: 'sawtooth', vol: .06, to: 55 }); },
+  rise: () => [0, 3, 7, 10, 12].forEach((n, i) => tone(hz(62 + n), i * .07, .18, { type: 'square', vol: .07 })),
+  boost: () => { tone(160, 0, .55, { type: 'sawtooth', vol: .12, to: 1800 }); tone(165, 0, .55, { type: 'square', vol: .06, to: 1850 }); noise(0, .55, { vol: .12, f: 400, to: 8000, q: .8 }); [76, 80, 83, 88].forEach(n => tone(hz(n), .55, .6, { type: 'triangle', vol: .1 })); },
+  // snake-off
+  slurp: () => { noise(0, .16, { vol: .14, f: 500, to: 2600, q: 2.5 }); tone(hz(79), .04, .1, { type: 'triangle', vol: .08, to: hz(86) }); },
+  chug: () => { [0, .11, .22].forEach((t, i) => { noise(t, .09, { vol: .2, f: 300 + i * 120, to: 900, q: 3 }); tone(140 + i * 30, t, .08, { vol: .2, to: 70 }); }); [72, 76, 79, 84].forEach((n, i) => tone(hz(n), .34 + i * .05, .2, { type: 'square', vol: .06 })); },
+  pill: () => { tone(880, 0, .6, { type: 'sawtooth', vol: .12, to: 60 }); tone(660, .05, .6, { type: 'square', vol: .06, to: 50 }); noise(0, .5, { vol: .12, f: 4000, to: 150, q: 1 }); },
+  warn: () => [0, .16].forEach(t => tone(hz(84), t, .09, { type: 'square', vol: .08 })),
+  wall: () => { tone(110, 0, .3, { vol: .45, to: 40 }); noise(0, .25, { vol: .18, f: 600, to: 150, type: 'lowpass' }); },
+  turn: () => tone(1300, 0, .025, { type: 'triangle', vol: .035 }),
+  appear: () => [0, 7, 12].forEach((n, i) => tone(hz(84 + n), i * .05, .12, { type: 'triangle', vol: .08 })),
+  tally: n => { const k = Math.min(14, Math.max(4, n)); for (let i = 0; i < k; i++) tone(hz(76 + i), i * (1.05 / k), .04, { type: 'square', vol: .035 }); tone(hz(76 + k + 5), 1.1, .35, { type: 'triangle', vol: .1 }); },
+};
+const sfx = (name, ...a) => { try { SFX[name]?.(...a); } catch {} };
+function setSnd() { const b = document.getElementById('snd'); if (b) { b.innerHTML = ic(muted ? 'volume-x' : 'volume-2'); b.classList.toggle('off', muted); b.setAttribute('aria-pressed', String(!muted)); b.title = muted ? 'Sound off' : 'Sound on'; } }
+document.getElementById('snd')?.addEventListener('click', () => { muted = !muted; try { localStorage.setItem(SND_KEY, muted ? 'off' : 'on'); } catch {} setSnd(); if (!muted) sfx('start'); });
+// a soft click on every button press; unlocks audio on the first tap (browsers need a gesture)
+addEventListener('pointerdown', e => { if (e.target.closest?.('button,nav a,summary')) sfx('tap'); }, true);
+const dropLog = id => { S.log = S.log.filter(x => x.id !== id); const sc = score();
+  S.picks = (S.picks || []).filter(p => sc.trig.some(t => t.kind === 'streak' && t.logId === p.logId));
+  S.moments = (S.moments || []).filter(m => m.logId !== id && (!m.trig || sc.trig.some(t => t.kind === m.trig && t.logId === m.logId)) && (!m.pick || S.picks.some(p => p.logId === m.logId && p.mid === m.pick))); };
+
+/* ---------- routing ---------- */
+const VIEWS = [['setup', 'Setup'], ['draft', 'Draft'], ['kickoff', 'Kickoff'], ['commish', 'Commish'], ['table', 'Table']];
+const def = () => ({ setup: 'setup', draft: 'draft', reveal: 'kickoff', live: 'commish' })[S.phase];
+let view = VIEWS.some(v => v[0] === location.hash.slice(1)) ? location.hash.slice(1) : def();
+function go(v) { view = v; U.drafter = null; if (location.hash.slice(1) !== v) location.hash = v; render(); scrollTo(0, 0); }
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (VIEWS.some(v => v[0] === h) && h !== view) { view = h; U.drafter = null; render(); } });
+
+/* ---------- helpers: toast + modal ---------- */
+let tt;
+function toast(msg, act) {
+  const l = document.getElementById('layer'); clearTimeout(tt); l.querySelector('.toast')?.remove();
+  const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); anim(d, 'fadeInUp', 'faster');
+  d.append(document.createTextNode(msg));
+  if (act) { const b = document.createElement('button'); b.textContent = act[0]; b.onclick = () => { d.remove(); act[1](); }; d.append(b); }
+  l.append(d); swipeToast(d); tt = setTimeout(() => d.remove(), act ? 5000 : 3500);
+}
+const ic = (n, c = '') => `<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+// Confetti: catdad/canvas-confetti (ISC), loaded from a CDN; silently skipped offline or with reduced motion
+const party = (o = {}) => { try { window.confetti?.({ particleCount: 110, spread: 80, startVelocity: 40, origin: { y: .35 }, ticks: 220, colors: ['#ff2e88', '#ffd400', '#2236ff', '#ffffff', '#111111'], disableForReducedMotion: true, zIndex: 34, ...o }); } catch {} };
+const cannons = (o = {}) => { party({ angle: 60, origin: { x: 0, y: .75 }, particleCount: 90, ...o }); party({ angle: 120, origin: { x: 1, y: .75 }, particleCount: 90, ...o }); };
+const buzz = p => { try { navigator.vibrate?.(p); } catch {} };
+// keep the screen awake during the party where the browser allows it
+let wl; const wake = async () => { try { if (!wl && document.visibilityState === 'visible') { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => wl = null); } } catch {} };
+addEventListener('click', wake, { once: true }); document.addEventListener('visibilitychange', wake);
+function ask(html, okLabel, onOk, danger = true) {
+  const l = document.getElementById('layer');
+  const d = document.createElement('div'); d.className = 'modal';
+  d.innerHTML = `<div class="card">${html}<div class="row" style="margin-top:14px;justify-content:flex-end"><button data-a="no">Cancel</button><button class="${danger ? 'pri' : ''}" data-a="ok">${esc(okLabel)}</button></div></div>`;
+  d.addEventListener('click', e => { const a = e.target.closest('button')?.dataset.a; if (e.target === d || a === 'no') d.remove(); if (a === 'ok') { const r = onOk(d); if (r !== false) d.remove(); } });
+  l.append(d); d.querySelector('[data-a=ok]').focus();
+}
+
+/* ---------- views ---------- */
+function vSetup() {
+  const locked = S.phase !== 'setup', addOK = canAddM();
+  const opts = mg => { const sel = selfId(mg); return (sel || mg.selfId === 'none' ? '' : `<option value="" selected disabled>Choose their name</option>`) + `<option value="none" ${mg.selfId === 'none' ? 'selected' : ''}>Not on the guest list</option>` + [...S.players].sort((a, b) => a.name.localeCompare(b.name)).map(p => `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${esc(p.name)}</option>`).join(''); };
+  const ul = unlinked();
+  const q = norm(U.q);
+  const pl = S.players.filter(p => !q || norm(p.name).includes(q));
+  return `
+  ${locked ? `<div class="card"><b>The draft has started.</b> ${addOK ? 'Guests are locked. Managers can still be added until the first pick.' : 'Managers and guests are locked.'} <span class="muted">Scoring events can still be edited.</span></div>` : ''}
+  <div class="card">
+    <h2>Managers</h2>
+    <p class="muted">Each manager can be linked to their own name on the guest list, so they can't pick themselves. Names that match are linked automatically. ${S.managers.length} of ${MAX_M} managers.</p>
+    <div class="list">${S.managers.map(mg => `
+      <div class="item"><span class="n">${esc(mg.name)}</span>
+        <select data-link="${mg.id}" ${addOK ? '' : 'disabled'} aria-label="Guest list name for ${esc(mg.name)}" style="width:auto;max-width:48%">${opts(mg)}</select>
+        <button class="x" data-delm="${mg.id}" aria-label="Remove ${esc(mg.name)}">${ic('x')}</button></div>`).join('') || '<p class="muted">No managers yet. Add at least two.</p>'}
+    </div>
+    ${!addOK ? '' : S.managers.length >= MAX_M ? `<p class="muted" style="margin-bottom:0">That's the max of ${MAX_M} managers.</p>` : `<form class="row" id="addm" style="margin-top:10px"><input id="mname" placeholder="Manager name" autocomplete="off"><button class="pri">Add</button></form>`}
+  </div>
+  <div class="card">
+    <h2>Guest list &amp; prices</h2>
+    <p class="muted">${S.players.length} guests. Tap a price to change it.</p>
+    ${locked ? '' : `<form class="row" id="addp"><input id="pname" placeholder="Guest name" autocomplete="off"><input id="pprice" type="number" step="0.5" min="0" placeholder="£m" inputmode="decimal" style="flex:0 0 90px"><button class="pri">Add</button></form>`}
+    <input id="psearch" placeholder="Search guests" value="${esc(U.q)}" style="margin:10px 0" autocomplete="off">
+    ${locked ? '' : `<button id="pastelist" style="margin-top:10px">Paste a guest list</button>`}
+    <div class="list">${pl.map(p => `
+      <div class="item"><span class="n">${esc(p.name)}</span>
+        <input type="number" step="0.5" min="0" inputmode="decimal" value="${p.price}" data-price="${p.id}" ${locked ? 'disabled' : ''} style="width:86px;flex:none" aria-label="Price for ${esc(p.name)} in £m">
+        ${locked ? '' : `<button class="x" data-delp="${p.id}" aria-label="Remove ${esc(p.name)}">${ic('x')}</button>`}</div>`).join('')}
+    </div>
+  </div>
+  <div class="card boosts">
+    <h2>${ic('zap')} Boosts</h2>
+    <div class="list">
+      <div class="item">${stk({ name: 'argument', tier: 'High tier' })}<span><b>High tier ×2.</b> A guest's 2nd high-tier event, and every one after it, scores double.</span></div>
+      <div class="item">${stk({ name: 'vegetable', tier: 'Medium tier' })}<span><b>Medium streak.</b> 3 medium-tier events in a row for one guest unlocks a <b>Double pick</b> for every manager who drafted them: choose one non-captain player to score double from then on.</span></div>
+      <div class="item">${stk({ name: 'kiss', tier: 'Lower tier' })}<span><b>Full set +${FULL_SET_BONUS}.</b> A guest who does every lower-tier event gets a one-off +${FULL_SET_BONUS} bonus.</span></div>
+      <div class="item">${stk({ name: 'love you', tier: 'Per-occurrence' })}<span><b>Repeat ×2.</b> The ${REPEAT_AT}th time a guest repeats the same event, and every time after, it scores double.</span></div>
+    </div><p class="muted" style="margin-bottom:0">Boosts stack: a boosted captain scores ×4.</p></div>
+  <div class="card">
+    <h2>Scoring events</h2>
+    <p class="muted">Points already awarded keep the value they had when they were logged.</p>
+    ${TIERS.map((t, i) => `<div class="tier t${i}">${t}</div><div class="list">${S.events.filter(e => e.tier === t).map(e => `
+      <div class="item"><input value="${esc(e.name)}" data-ename="${e.id}" aria-label="Event name">
+        <input type="number" step="1" value="${e.pts}" data-epts="${e.id}" inputmode="numeric" style="width:70px;flex:none" aria-label="Points">
+        <button class="x" data-dele="${e.id}" aria-label="Delete event">${ic('x')}</button></div>`).join('')}</div>`).join('')}
+    <form class="row" id="adde" style="margin-top:12px"><input id="ename" placeholder="New event" autocomplete="off">
+      <input id="epts" type="number" placeholder="pts" inputmode="numeric" style="flex:0 0 70px">
+      <select id="etier" style="flex:1 1 140px">${TIERS.map(t => `<option>${t}</option>`).join('')}</select><button class="pri">Add</button></form>
+  </div>
+  ${S.phase === 'setup' ? `<button class="pri big" id="startdraft" ${S.managers.length < 2 || ul.length ? 'disabled' : ''}>Start the draft →</button>
+  ${S.managers.length < 2 ? '<p class="muted" style="text-align:center">Add at least two managers first.</p>' : ul.length ? `<p class="muted" style="text-align:center">Choose a guest list name for ${ul.map(x => esc(x.name)).join(', ')} first, so nobody can pick themselves.</p>` : ''}` : ''}
+  <div class="card">
+    <h3>Backup or move the game</h3>
+    <p class="muted">The game is saved on this phone only. Copy it here and paste it on another device to carry on there.</p>
+    <div class="row"><button id="copy">Copy game data</button><button id="paste">Paste game data</button><button id="reset">Reset everything</button></div>
+  </div>`;
+}
+
+/* ---------- snake draft ---------- */
+function seq() { const d = S.draft, o = d.order, s = []; for (let r = 0; r < SQUAD; r++) s.push(...(d.mode === 'random' && d.rounds?.[r]?.length === o.length ? d.rounds[r] : r % 2 ? [...o].reverse() : o)); return s; }
+const MODE_DESC = { snake: 'Snake draft: the order flips every round.', random: 'Randomised: a new order each round, and everyone gets a different pick number each round.' };
+const M = id => S.managers.find(x => x.id === id);
+const onClock = () => { const d = S.draft; if (d.capFor) return M(d.capFor); const s = seq(); return d.n < s.length ? M(s[d.n]) : null; };
+const owned = () => new Set(S.managers.flatMap(x => x.squad));
+// Why a guest can't be picked by this manager right now ('' = OK)
+function why(mg, pid) {
+  const p = P(pid), own = owned();
+  if (own.has(pid)) return 'Gone';
+  if (pid === selfId(mg)) return "That's you";
+  const left = tenths(BUDGET) - tenths(cost(mg.squad)) - tenths(p.price);
+  if (left < 0) return 'Too dear';
+  const need = SQUAD - mg.squad.length - 1;
+  const cheap = S.players.filter(x => x.id !== pid && x.id !== selfId(mg) && !own.has(x.id)).map(x => tenths(x.price)).sort((a, b) => a - b).slice(0, need);
+  if (cheap.length < need || cheap.reduce((a, b) => a + b, 0) > left) return 'Leaves too little';
+  return '';
+}
+function doPick(mg, pid) {
+  const d = S.draft;
+  mg.squad.push(pid); d.n++; d.deadline = null;
+  if (mg.squad.length === SQUAD) d.capFor = mg.id;
+  save();
+}
+function autoPick() {
+  const mg = onClock(); if (!mg || S.draft.capFor) return;
+  const pool = bestFor(mg);
+  if (!pool.length) { S.draft.deadline = null; save(); render(); return toast(`No guest fits ${mg.name}'s budget. Undo a pick in the draft lobby.`); }
+  doPick(mg, pool[0].id);
+  const mine = U.drafter === mg.id;
+  if (!mine || !S.draft.capFor) U.drafter = null;
+  render(); scrollTo(0, 0);
+  sfx('buzzer'); toast(mine ? `Time's up! Auto-picked ${pool[0].name}` : `Time's up! ${mg.name} got an auto-pick.`);
+}
+setInterval(() => {
+  const d = S.draft; if (S.phase !== 'draft' || !d?.deadline) return;
+  const left = d.deadline - Date.now();
+  if (left <= 0) return autoPick();
+  const c = document.getElementById('clock');
+  if (c) { const s = Math.ceil(left / 1000); if (c.textContent != s) { if (s === 10 || s <= 5) buzz(s <= 5 ? 60 : 200); if (s <= 10) sfx('tick', s); if (s <= 5) anim(c, 'heartBeat', 'faster'); } c.textContent = s; c.classList.toggle('hot', s <= 10);
+    const r = document.getElementById('ring'); r?.classList.toggle('hot', s <= 10); const fg = r?.querySelector('.fg'); if (fg) fg.style.strokeDashoffset = RING * (1 - Math.max(0, left) / (secs() * 1000)); }
+}, 200);
+
+const RING = 232.5;
+function vDraft() {
+  if (S.phase === 'setup') return `<div class="card"><h2>Not yet</h2><p>Finish setup, then tap <b>Start the draft</b>.</p><button class="pri" data-go="setup">Go to setup</button></div>`;
+  if (S.phase !== 'draft') return `<div class="card"><h2>The draft is closed</h2><p>All squads are revealed.</p><div class="row"><button class="pri" data-go="table">See the table</button><button id="cleardraft">${ic('trash-2')}Clear draft</button></div></div>`;
+  const d = S.draft, up = onClock(), ul = unlinked();
+  if (U.drafter && up && U.drafter === up.id) return vPick(up);
+  U.drafter = null;
+  const s = seq(), total = s.length, own = owned();
+  const gone = S.players.filter(p => own.has(p.id)).sort((a, b) => a.name.localeCompare(b.name));
+  const round = Math.min(SQUAD, Math.floor(d.n / S.managers.length) + 1);
+  const nm = S.managers.length, ord = s.slice((round - 1) * nm, round * nm);
+  return `<h2>Draft · ${d.n >= total && !d.capFor ? 'done' : `Round ${round} of ${SQUAD}`}</h2>
+  ${up ? `<div class="card gate oncard" style="padding:22px 14px"><div class="spot"></div>${av(up, 'xl')}
+      <p class="muted" style="margin:10px 0 0">${d.capFor ? 'Last job: pick a captain' : d.deadline ? 'On the clock, timer running' : `Pick ${d.n + 1} of ${total} · on the clock`}</p>
+      <h1>${esc(up.name)}</h1>
+      <p>Pass them the phone. Nobody else look.</p>
+      ${ul.length ? `<p><b>Before anyone picks:</b> choose a guest list name in Setup for ${ul.map(x => esc(x.name)).join(', ')}.</p><button data-go="setup">Go to setup</button>` : ''}<button class="pri big" id="myturn" ${ul.length ? 'disabled' : ''}>${d.capFor ? `I'm ${esc(up.name)}, choose my captain` : d.deadline ? `I'm ${esc(up.name)}, back to my pick` : `I'm ${esc(up.name)}, start my ${secs()}s`}</button></div>`
+    : `<div class="card gate"><h1>Draft complete</h1><p>Every squad is in and every captain is set.</p><button class="pri big" data-go="kickoff">Go to kickoff →</button></div>`}
+  <div class="card"><h3>${d.mode === 'random' ? `Round ${round} order` : 'Snake order'}</h3><p class="muted">${d.mode === 'random' ? 'Randomised: everyone gets a different pick number each round.' : 'The order flips every round.'} ${secs()}s a pick.</p>
+    <div class="list">${ord.map((id, i) => { const x = M(id); return `<div class="item"><span class="pos" style="font-size:22px;width:28px">${i + 1}</span>${av(x)}<span class="n">${esc(x.name)} ${up && up.id === id ? '<span class="star">← on the clock</span>' : ''}</span><span class="muted">${x.squad.length}/${SQUAD}${x.locked ? ' ✓' : ''}</span></div>`; }).join('')}</div>
+    <div class="row" style="margin-top:10px">${d.mode === 'random' ? `<button id="orderfx">${ic('shuffle')}Spin the wheel</button>` : ''}${d.n === 0 && !d.deadline ? `<button id="shuffle">${ic('shuffle')}Shuffle order</button><button id="custom">${ic('sliders-horizontal')}Customise draft</button><button id="snakeoff">${ic('timer')}Snake-off for the order</button>` : ''}<button id="undopick" ${d.n ? '' : 'disabled'}>${ic('undo-2')}Undo last pick</button><button id="cleardraft" ${d.n || d.capFor || d.deadline ? '' : 'disabled'}>${ic('trash-2')}Clear draft</button></div></div>
+  <div class="card"><h3>Off the board (${gone.length})</h3><p class="muted">Taken guests. Who took them stays secret until kickoff.</p>
+    <div class="row">${gone.map(p => `<span class="tag">${gav(p, 'sm')}${esc(p.name)}</span>`).join('') || '<span class="muted">Nobody yet.</span>'}</div></div>`;
+}
+
+function vPick(mg) {
+  const d = S.draft, spent = cost(mg.squad);
+  const chips = mg.squad.map(id => d.capFor
+    ? `<div class="chip">${gav(P(id), 'sm')}<span class="n">${esc(P(id).name)} <span class="muted">${m(P(id).price)}</span></span><button class="cap" data-cap="${id}">Make captain</button></div>`
+    : `<div class="chip">${gav(P(id), 'sm')}<span class="n">${esc(P(id).name)}</span><span class="muted" style="padding-right:8px">${m(P(id).price)}</span></div>`).join('');
+  if (d.capFor) return `<div class="budget capt"><div class="muted" style="color:inherit;opacity:.75">${esc(mg.name)}'s squad · spent ${m(spent)}</div>
+    <div class="num">Pick your captain</div><p style="margin:6px 0 0;opacity:.8">Your captain scores double. This is final.</p><div class="chips">${chips}</div></div>`;
+  const q = norm(U.dq), me = selfId(mg);
+  const board = S.players.filter(p => p.id !== me && (!q || norm(p.name).includes(q)))
+    .map(p => ({ p, w: why(mg, p.id) })).sort((a, b) => (a.w === 'Gone') - (b.w === 'Gone') || (U.sort === 'price' ? b.p.price - a.p.price : 0) || a.p.name.localeCompare(b.p.name));
+  const sl = Math.max(0, Math.ceil((d.deadline - Date.now()) / 1000));
+  return `<div class="budget">
+    <div class="row" style="justify-content:space-between;flex-wrap:nowrap">
+      <div><div style="opacity:.8;font-size:14px;display:flex;gap:8px;align-items:center">${av(mg, 'sm')}${esc(mg.name)} · pick ${mg.squad.length + 1} of ${SQUAD}</div><div class="num">${m(BUDGET - spent)} <span style="font-size:18px">left</span></div></div>
+      <div class="ring ${sl <= 10 ? 'hot' : ''}" id="ring"><svg viewBox="0 0 86 86" aria-hidden="true"><circle class="tr" cx="43" cy="43" r="37"/><circle class="fg" cx="43" cy="43" r="37" style="stroke-dashoffset:${RING * (1 - Math.max(0, d.deadline - Date.now()) / (secs() * 1000))}"/></svg><div id="clock" class="clock ${sl <= 10 ? 'hot' : ''}" role="timer" aria-label="Seconds left">${sl}</div></div></div>
+    <div class="bar"><i style="width:${Math.min(100, spent / BUDGET * 100)}%"></i></div>
+    ${chips ? `<div class="chips">${chips}</div>` : ''}
+  </div>
+  <p class="muted" style="margin:0 0 8px">Tap ☆ to shortlist. When the clock hits 0 you get your top star, or the priciest guest that keeps your budget on track.</p>
+  <div class="row"><input id="dsearch" placeholder="Search the board" value="${esc(U.dq)}" autocomplete="off" style="flex:1">
+    <div class="seg" role="group" aria-label="Sort"><button data-sort="price" class="${U.sort === 'price' ? 'on' : ''}">£</button><button data-sort="az" class="${U.sort === 'az' ? 'on' : ''}">A–Z</button></div></div>
+  <div class="card board"><div class="list">${board.map(({ p, w }) => `<div class="item ${w === 'Gone' ? 'gone' : ''}">${gav(p)}<span class="n">${esc(p.name)}</span><span class="price">${m(p.price)}</span>
+    ${w ? `<span class="muted" style="width:96px;text-align:center;font-size:13px">${w}</span>` : `<button class="pri" data-draft="${p.id}" style="width:96px">Pick</button>`}</div>`).join('') || '<p class="muted">No guests match.</p>'}</div></div>`;
+}
+
+function vKickoff() {
+  if (S.phase === 'setup') return `<div class="card"><h2>Not yet</h2><p>Set up and run the draft first.</p></div>`;
+  if (S.phase === 'draft') {
+    const waiting = S.managers.filter(x => !x.locked);
+    return `<div class="card gate oncard"><div class="spot"></div><h1>Kickoff</h1>${waiting.length ? `<p>Still waiting on: <b>${waiting.map(x => esc(x.name)).join(', ')}</b></p><button data-go="draft">Back to the draft</button>`
+      : `<p>Every squad is locked. Captains are final once you reveal.</p><button class="pri big" id="kick">Start the reveal</button>`}</div>`;
+  }
+  const shown = S.phase === 'live' ? S.managers.length : (S.shown || 0);
+  const nextUp = S.managers[shown];
+  const cards = S.managers.slice(0, shown).map((mg, i) => `<div class="card squad ${i === shown - 1 && S.phase === 'reveal' ? 'reveal' : ''}" style="--c:${mc(mg)}"><div class="head">${av(mg, 'lg')}<h3>${esc(mg.name)}</h3></div>
+    <div class="list bk">${mg.squad.map(id => `<div class="item">${gav(P(id), 'sm')}<span class="n">${esc(P(id).name)} ${id === mg.captain ? `<span class="star">${ic('star', 'fill')} C</span>` : ''}</span><span class="price">${m(P(id).price)}</span></div>`).join('')}</div>
+    <p class="muted">Spent ${m(cost(mg.squad))} of ${m(BUDGET)}</p></div>`).join('');
+  return `<h2>The squads</h2>${cards}${nextUp ? `<div class="card hidden-card"><div class="q">?</div><p class="muted">${shown + 1} of ${S.managers.length}</p><h2>${esc(nextUp.name)}</h2><button class="pri big" id="revealnext">Reveal ${esc(nextUp.name)}'s squad</button></div>`
+    : S.phase === 'reveal' ? `<button class="pri big" id="live">Go live →</button>` : `<button class="pri big" data-go="commish">To the commissioner →</button>`}`;
+}
+
+function vCommish() {
+  if (S.phase === 'live' && S.ft) return ftCommish();
+  if (S.phase !== 'live') return `<div class="card"><h2>Not live yet</h2><p>Points can be added once the squads are revealed and the game goes live.</p><button class="pri" data-go="kickoff">Go to kickoff</button></div>`;
+  const pp = playerPts(), sc = score();
+  const owned = new Set(S.managers.flatMap(x => x.squad));
+  const q = norm(U.q);
+  let list = S.players.filter(p => (U.showAll || owned.has(p.id)) && (!q || norm(p.name).includes(q))).sort((a, b) => a.name.localeCompare(b.name));
+  return `<div class="sticky"><div class="row"><input id="csearch" placeholder="Find a guest" value="${esc(U.q)}" autocomplete="off">
+    <button id="all">${U.showAll ? 'Drafted only' : 'All guests'}</button></div></div>
+  ${fwCard()}${againRow()}${pendCard()}${ticker()}<p class="muted" style="margin:4px 0 8px">Tap a guest, then what they did. <a href="#table" style="color:inherit">${seenBoard().seen} of ${seenBoard().total} events seen tonight</a></p>
+  <div class="grid">${list.map(p => `<button data-sel="${p.id}" class="${isHot(p.id) ? 'hot' : ''}">${gav(p)}<span>${esc(p.name)}${fire(p.id)}${(sc.g[p.id]?.high || 0) >= HIGH_BOOST_AT ? ` <span class="zapb" title="High tier boosted">${ic('zap', 'fill')}</span>` : ''}</span><small>${pp[p.id] || 0} pts</small></button>`).join('') || '<p class="muted">No guests match.</p>'}</div>
+  <div class="card" style="margin-top:20px"><div class="row" style="justify-content:space-between"><h3>Event log</h3><button id="undo" ${S.log.length ? '' : 'disabled'}>${ic('undo-2')}Undo last</button></div>
+    <div class="list bk log">${S.log.slice().reverse().map(l => `<div class="item">${stk(evNamed(l.ev), 'sm')}<span class="n">${esc(P(l.pid)?.name || '?')} <span class="muted">· ${esc(l.ev)} · ${new Date(l.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span></span>
+      <span class="price">${entryPts(l, sc) > 0 ? '+' : ''}${entryPts(l, sc)}${sc.tags[l.id]?.length ? ` <span class="bx">×2</span>` : ''}${sc.bonus[l.id] ? ` <span class="bx">set</span>` : ''}</span><button class="x" data-undo="${l.id}" aria-label="Undo this entry">${ic('x')}</button></div>`).join('') || '<p class="muted">Nothing yet. The night is young.</p>'}</div></div>`;
+}
+
+function pendCard() { const p = pending(); if (!p.length) return '';
+  return `<div class="card pend"><div class="row" style="flex-wrap:nowrap">${ic('sparkles')}<span style="flex:1"><b>Double pick waiting!</b><br><span class="muted">${[...new Set(p.map(x => M(x.mid).name))].map(esc).join(', ')} earned one from a medium streak.</span></span><button class="pri" id="usepick">Pick now</button></div></div>`; }
+function vTable() {
+  if (S.phase === 'setup' || S.phase === 'draft') return `<div class="card"><h2>Squads are secret</h2><p>The table appears after kickoff.</p></div>`;
+  const pp = playerPts();
+  const t = table();
+  const ranks = rankMap;
+  const last = S.log[S.log.length - 1];
+  let before = {};
+  if (last) { const keep = S.log; S.log = keep.slice(0, -1); before = ranks(table()); S.log = keep; }
+  const now = ranks(t);
+  const mv = id => { const d = last ? before[id] - now[id] : 0; return d > 0 ? `<span class="mv u">${ic('trending-up')}${d}</span>` : d < 0 ? `<span class="mv d">${ic('trending-down')}${-d}</span>` : ''; };
+  let rank = 0, prev = null;
+  const chaseLine = (r, i) => {
+    let k = -1; for (let j = i - 1; j >= 0; j--) if (t[j].total > r.total) { k = j; break; }
+    if (k < 0) return '';
+    const above = t[k], { gap, best } = chase(r, above), lead = now[above.mg.id] === 1 ? 'puts you top' : `takes you past ${esc(above.mg.name)}`;
+    return `<span class="chase">${gap} behind ${esc(above.mg.name)}${best ? ` · one <b>${esc(best.e.name)}</b> from ${esc(P(best.id).name)}${r.mg.captain === best.id ? ' (your captain)' : ''} ${lead}` : ''}</span>`;
+  };
+  // biggest climber over the last hour
+  const hrAgo = Date.now() - 3600000, old = ranks(table(S.log.filter(l => l.t <= hrAgo)));
+  const climb = t.map(r => ({ r, d: old[r.mg.id] - now[r.mg.id] })).filter(x => x.d > 0).sort((a, b) => b.d - a.d)[0];
+  const sb = seenBoard(), moments = (S.moments || []).slice(-6).reverse();
+  const rows = t.map((r, i) => { if (r.total !== prev) rank = i + 1; prev = r.total; return `<details class="card ${rank === 1 && r.total > 0 ? 'first' : ''}" data-mid="${r.mg.id}" style="--c:${mc(r.mg)}">
+    <summary class="rank"><span class="pos">${rank}${mv(r.mg.id)}</span><span style="flex:1"><h3>${rank === 1 && r.total > 0 ? ic('crown', 'fill') + ' ' : ''}${esc(r.mg.name)}</h3><span class="muted">Captain: ${esc(P(r.mg.captain).name)} · tap for breakdown</span>${chaseLine(r, i)}</span><span class="tot" data-mid="${r.mg.id}" data-cu="${r.mg.id}" data-v="${r.total}">${r.total}</span>${ic('chevron-down', 'chev')}</summary>
+    <div class="list bk">${r.rows.map(x => `<div class="item">${gav(P(x.id), 'sm')}<span class="n">${esc(P(x.id).name)}${fire(x.id)} ${x.cap ? `<span class="star">${ic('star', 'fill')} C ×2</span>` : ''}${x.dbl ? ` <span class="star">${ic('zap', 'fill')} Double</span>` : ''}</span>
+      <span class="muted">${x.pts !== x.base ? `${x.base} →` : ''}</span><span class="price">${x.pts}</span></div>`).join('')}</div></details>`; }).join('');
+  const pot = Object.entries(pp).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const max = pot[0]?.[1] || 1;
+  const counts = id => { const c = {}; S.log.filter(l => l.pid === id).forEach(l => c[l.ev] = (c[l.ev] || 0) + 1); return Object.entries(c).map(([k, n]) => n > 1 ? `${esc(k)} ×${n}` : esc(k)).join(', '); };
+  const pod = [0, 1, 2].map(i => { const r = t[i]; if (!r) return `<div class="pod p${i + 1} empty"></div>`;
+    return `<div class="pod p${i + 1}" data-pod="${r.mg.id}">${i === 0 && r.total > 0 ? ic('crown', 'crown') : ''}${av(r.mg, i ? 'lg' : 'xl')}<span class="nm">${esc(r.mg.name)}</span>
+      <div class="blk" style="--c:${mc(r.mg)}"><b data-cu="p${r.mg.id}" data-v="${r.total}">${r.total}</b><span class="place">${now[r.mg.id]}</span></div></div>`; }).join('');
+  return `${S.ft ? ftHero(t, pp) : '<h2>The table</h2>'}${pendCard()}${S.ft ? '' : ticker()}${t.length > 1 ? `<div class="podium" aria-label="Top three">${pod}</div>` : ''}
+  ${climb ? `<div class="latest" style="background:var(--pink);color:#fff">${ic('trending-up')} Biggest climber this hour: ${esc(climb.r.mg.name)} up ${climb.d} (${old[climb.r.mg.id]} → ${now[climb.r.mg.id]})</div>` : ''}<div id="board">${rows}</div>
+  ${moments.length ? `<div class="card"><h2>Tonight's moments</h2>${moments.map(m => `<div class="moment"><span class="mi">${ic(m.icon || 'party-popper', m.icon === 'flame' || m.icon === 'crown' ? 'fill' : '')}</span><b>${esc(m.title)}</b><span class="muted">${esc(m.sub)} · ${new Date(m.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span></div>`).join('')}</div>` : ''}
+  <div class="card"><h2>Seen tonight: ${sb.seen} of ${sb.total}</h2><div class="meter"><i style="width:${sb.total ? sb.seen / sb.total * 100 : 0}%"></i></div>
+    <p class="muted" style="margin-top:0">${sb.seen === sb.total && sb.total ? 'Full house. Every event has happened tonight!' : 'Pink ones have happened. Dashed ones are still up for grabs.'}</p>${sb.html}</div>
+  <div class="card"><h2>${ic('trophy')} Player of the Night</h2><div id="potn">
+  ${pot.map(([id, v], i) => `<div class="pot" data-pid="${id}"><span class="pos" style="font-size:24px;width:auto">${i + 1}</span>
+    <span><b style="display:flex;gap:8px;align-items:center">${gav(P(id), 'sm')}${esc(P(id)?.name || '?')}${fire(id)}</b><div class="pbar" style="width:${v / max * 100}%"></div><span class="muted">${counts(id)}</span></span>
+    <span class="tot" style="font-size:28px" data-cu="n${id}" data-v="${v}">${v}</span></div>`).join('') || '<p class="muted">No points scored yet.</p>'}
+  </div></div>`;
+}
+
+/* Scores tick up with inorganik/countUp.js (MIT); overtakes replay as cards slide with formkit/auto-animate (MIT) */
+function countTo(el, from, to) {
+  try { if (window.countUp?.CountUp) { const c = new countUp.CountUp(el, to, { startVal: from, duration: 1.2, useGrouping: false }); if (!c.error) return c.start(); } } catch {}
+  const t0 = performance.now(), dur = 900;
+  const step = now => { const k = Math.min(1, (now - t0) / dur); el.textContent = Math.round(from + (to - from) * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(step); };
+  el.textContent = from; requestAnimationFrame(step);
+}
+function afterTable(entered) {
+  const rm = RM(), tb = table(), rk = rankMap(tb), order = tb.map(r => r.mg.id), board = document.getElementById('board');
+  const prev = U.lastOrder, moved = !rm && board && prev && prev.length === order.length && prev.every(id => order.includes(id)) && prev.some((id, i) => id !== order[i]);
+  if (moved) sfx('whoosh');
+  if (moved) {
+    const byId = Object.fromEntries([...board.children].map(el => [el.dataset.mid, el]));
+    if (AA) { prev.forEach(id => board.append(byId[id])); AA(board, { duration: 750, easing: 'cubic-bezier(.2,1.25,.4,1)' });
+      requestAnimationFrame(() => requestAnimationFrame(() => order.forEach(id => board.append(byId[id])))); }
+    else order.forEach(id => { const was = U.lastRank?.[id], now = rk[id]; if (was && was !== now) byId[id].classList.add(now < was ? 'rise' : 'drop'); });
+  }
+  let gain = 0; document.querySelectorAll('[data-cu]').forEach(el => { const to = +el.dataset.v, from = U.shownTot?.[el.dataset.cu] ?? 0; if (from !== to) { gain = Math.max(gain, Math.abs(to - from)); if (!rm) countTo(el, from, to); } });
+  if (gain) setTimeout(() => sfx('tally', gain), moved ? 250 : 0);
+  const lead = order[0];
+  if (entered) document.querySelectorAll('.pod:not(.empty)').forEach(el => anim(el, 'bounceInUp', '', { p1: 250, p2: 0, p3: 450 }[el.classList[1]]));
+  if (entered || lead !== U.lastLead) anim(document.querySelector('.pod .crown'), 'tada', '', entered ? 900 : 0);
+  U.lastRank = rk; U.lastOrder = order; U.lastLead = lead;
+  U.shownTot = Object.fromEntries([...document.querySelectorAll('[data-cu]')].map(el => [el.dataset.cu, +el.dataset.v]));
+}
+
+/* ---------- render ---------- */
+const NAVI = { setup: 'sliders-horizontal', draft: 'users', kickoff: 'rocket', commish: 'zap', table: 'trophy' };
+function render() {
+  if (S.ft && S.phase !== 'live') { S.ft = false; S.endAt = null; }
+  const ph_ = document.getElementById('phase'); ph_.textContent = { setup: 'Setup', draft: 'Draft open', reveal: 'Kickoff!', live: 'Live' }[S.phase]; ph_.classList.toggle('live', S.phase === 'live');
+  if (S.ft) ph_.textContent = 'Full time'; if (U.lastPhase && U.lastPhase !== S.phase) anim(ph_, 'rubberBand'); U.lastPhase = S.phase;
+  const ph = S.phase, live = { setup: ph === 'setup', draft: ph === 'draft', kickoff: ph === 'draft' || ph === 'reveal', commish: ph === 'live', table: ph === 'reveal' || ph === 'live' };
+  if (ph !== 'live') closeSheet();
+  document.getElementById('nav').innerHTML = VIEWS.map(([k, l]) => `<a href="#${k}" class="${k === view ? 'on' : live[k] ? '' : 'off'}" ${k === view ? 'aria-current="page"' : ''}>${ic(NAVI[k])}<span>${l}</span></a>`).join('');
+  const entered = U.lastView !== view; U.lastView = view;
+  const f = document.activeElement, fid = f?.id, pos = f?.selectionStart;
+  document.getElementById('app').innerHTML = { setup: vSetup, draft: vDraft, kickoff: vKickoff, commish: vCommish, table: vTable }[view]();
+  ftAfter(); fx2(entered);
+  if (entered) anim(document.getElementById('app'), 'fadeInUp', 'faster');
+  if (view === 'table' && S.phase !== 'setup' && S.phase !== 'draft') afterTable(entered);
+  if (view === 'commish' && !entered && S.log.length > (U.logN ?? S.log.length)) anim(document.querySelector('.log .item'), 'backInLeft', 'faster');
+  U.logN = S.log.length;
+  if (fid) { const n = document.getElementById(fid); if (n && n.tagName === 'INPUT') { n.focus(); try { n.setSelectionRange(pos, pos); } catch {} } }
+}
+
+/* ---------- events ---------- */
+const app = document.getElementById('app');
+app.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target.id;
+  if (f === 'addm') {
+    const n = document.getElementById('mname').value.trim(); if (!n) return;
+    if (!canAddM()) return toast('Managers are locked once the first pick is made');
+    if (S.managers.length >= MAX_M) return toast(`Max ${MAX_M} managers`);
+    if (S.managers.some(x => norm(x.name) === norm(n))) return toast('That manager already exists');
+    const nm = { id: uid(), name: n, selfId: null, squad: [], captain: null, locked: false }; S.managers.push(nm);
+    if (S.phase === 'draft') { S.draft.order.push(nm.id); if (S.draft.mode === 'random') S.draft.rounds = randRounds(S.draft.order); }
+  }
+  if (f === 'addp') {
+    const n = document.getElementById('pname').value.trim(), pr = parseFloat(document.getElementById('pprice').value);
+    if (!n || !(pr >= 0)) return toast('Enter a name and a price');
+    S.players.push({ id: uid(), name: n, price: pr });
+  }
+  if (f === 'adde') {
+    const n = document.getElementById('ename').value.trim(), pt = parseInt(document.getElementById('epts').value, 10);
+    if (!n || isNaN(pt)) return toast('Enter an event and its points');
+    S.events.push({ id: uid(), name: n, pts: pt, tier: document.getElementById('etier').value });
+  }
+  save(); render();
+  const again = { addm: 'mname', addp: 'pname', adde: 'ename' }[f]; document.getElementById(again)?.focus();
+});
+app.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'psearch' || t.id === 'csearch') { U.q = t.value; render(); }
+  if (t.id === 'dsearch') { U.dq = t.value; render(); }
+});
+app.addEventListener('change', e => {
+  const t = e.target, d = t.dataset;
+  if (!(d.link || d.price || d.ename || d.epts)) return;
+  if (d.link) { S.managers.find(x => x.id === d.link).selfId = t.value || 'none'; }
+  if (d.price) { const v = parseFloat(t.value); if (v >= 0) P(d.price).price = v; }
+  if (d.ename) { if (t.value.trim()) E(d.ename).name = t.value.trim(); }
+  if (d.epts) { const v = parseInt(t.value, 10); if (!isNaN(v)) E(d.epts).pts = v; }
+  save(); render();
+});
+app.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.form) return;
+  const d = b.dataset, id = b.id;
+  if (d.go) return go(d.go);
+  if (d.delm) return removeM(d.delm);
+  if (d.delp) { S.players = S.players.filter(x => x.id !== d.delp); }
+  if (d.dele) { const ev = E(d.dele); return ask(`<h3>Delete event?</h3><p>${esc(ev.name)}</p>`, 'Delete', () => { S.events = S.events.filter(x => x.id !== d.dele); save(); render(); }); }
+  if (id === 'startdraft' && unlinked().length) return toast('Link every manager to their guest list name first');
+  if (id === 'startdraft') return ask(`<h3>Start the draft?</h3><p>Managers and guest prices will be locked. Managers pick in ${S.draftMode === 'random' ? 'a random order each round' : 'snake order'}, ${secs()} seconds a pick.</p>`, 'Start', () => { startDraft(); save(); go('draft'); }, false);
+  if (id === 'copy') { const txt = JSON.stringify(S); navigator.clipboard?.writeText(txt).then(() => toast('Copied'), () => showText(txt)) ?? showText(txt); return; }
+  if (id === 'paste') return ask(`<h3>Paste game data</h3><p class="muted">This replaces the game on this phone.</p><textarea id="imp"></textarea>`, 'Load', md => {
+    try { const v = JSON.parse(md.querySelector('#imp').value); if (!v.players || !v.managers || !v.events || !v.log) throw 0; S = v; save(); go(def()); toast('Game loaded'); }
+    catch { toast("That isn't valid game data"); return false; } });
+  if (id === 'reset') return ask(`<h3>Reset everything?</h3><p>All managers, squads and points will be wiped. Guest prices and events go back to the defaults.</p>`, 'Reset', () => { S = fresh(); save(); go('setup'); });
+  // draft
+  if (id === 'shuffle') { sfx('whoosh'); const o = S.draft.order; for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } if (S.draft.mode === 'random') S.draft.rounds = randRounds(o); }
+  if (id === 'snakeoff') return snakeOff();
+  if (id === 'orderfx') return S.draft.mode === 'random' ? wheelModal() : undefined;
+  if (id === 'custom') { if (S.phase !== 'draft' || S.draft.n || S.draft.deadline) return; let mode = S.draft.mode || 'snake'; const v0 = secs();
+    ask(`<h3>Customise draft</h3><label for="tsec" style="display:block;margin-top:10px"><b>Pick timer: <span id="tval">${v0}</span> seconds</b></label><input id="tsec" type="range" min="15" max="45" step="1" value="${v0}"><div class="row muted" style="justify-content:space-between;margin:-4px 0 14px"><span>15s</span><span>45s</span></div>
+      <b>Draft order</b><div class="seg" role="group" aria-label="Draft order" style="display:flex;margin-top:8px"><button data-mode="snake" class="${mode === 'snake' ? 'on' : ''}" style="flex:1">Snake draft</button><button data-mode="random" class="${mode === 'random' ? 'on' : ''}" style="flex:1">Randomise draft</button></div><p class="muted" id="mdesc">${MODE_DESC[mode]}</p>`, 'Save', md => {
+      S.pickSecs = +md.querySelector('#tsec').value; S.draftMode = mode; S.draft.mode = mode; S.draft.rounds = mode === 'random' ? randRounds(S.draft.order) : null; save(); render(); toast(`${mode === 'random' ? 'Randomised' : 'Snake'} draft, ${S.pickSecs}s a pick`); if (mode === 'random') setTimeout(wheelModal, 350); }, false);
+    const md = document.querySelector('#layer .modal:last-child');
+    md.querySelector('#tsec').oninput = e => md.querySelector('#tval').textContent = e.target.value;
+    md.querySelectorAll('[data-mode]').forEach(x => x.onclick = () => { mode = x.dataset.mode; md.querySelectorAll('[data-mode]').forEach(y => y.classList.toggle('on', y === x)); md.querySelector('#mdesc').textContent = MODE_DESC[mode]; });
+    return; }
+  if (id === 'myturn') { const up = onClock(); if (!up) return; if (unlinked().length) return toast('Link every manager to their guest list name first'); if (!S.draft.deadline) sfx('start'); U.drafter = up.id; U.dq = ''; if (!S.draft.capFor && !S.draft.deadline) S.draft.deadline = Date.now() + secs() * 1000; save(); render(); scrollTo(0, 0); return; }
+  if (d.sort) { U.sort = d.sort; render(); return; }
+  if (d.draft) { const mg = onClock(); if (!mg || mg.id !== U.drafter || S.draft.capFor || why(mg, d.draft)) return;
+    const rem = S.draft.deadline - Date.now(); doPick(mg, d.draft); buzz(40); sfx('pick'); const nAfter = S.draft.n;
+    const undo = () => { const dr = S.draft; if (S.phase !== 'draft' || dr.n !== nAfter || dr.deadline || mg.locked) return toast('Too late to undo that one'); mg.squad.pop(); dr.n--; dr.capFor = null; dr.deadline = Date.now() + Math.max(rem, 5000); save(); go('draft'); U.drafter = mg.id; render(); toast('Pick undone. Clock is running.'); };
+    if (!S.draft.capFor) { U.drafter = null; const nx = onClock(); toast(nx ? `Pick in. Pass the phone to ${nx.name}.` : 'Pick in.', ['Undo', undo]); } else toast('Pick in.', ['Undo', undo]);
+    render(); scrollTo(0, 0); return; }
+  if (d.cap) { const mg = M(S.draft.capFor); if (!mg || mg.id !== U.drafter) return; return ask(`<h3>Captain: ${esc(P(d.cap).name)}?</h3><p>They score double. You can't change this.</p>`, 'Lock in', () => {
+    Object.assign(mg, { captain: d.cap, locked: true }); S.draft.capFor = null; save(); U.drafter = null; render(); scrollTo(0, 0); sfx(onClock() ? 'lock' : 'crown'); const nx = onClock(); toast(nx ? `${mg.name} is locked in. Pass the phone to ${nx.name}.` : `${mg.name} is locked in. Draft complete!`); if (!nx) cannons(); }, false); }
+  if (id === 'cleardraft') return ask(`<h3>Clear the whole draft?</h3><p>Every pick and captain is wiped and the draft starts again from pick 1. The pick order stays the same.${S.phase === 'reveal' || S.phase === 'live' ? ' The game goes back to the draft and Double picks are cleared. Logged points stay in the event log.' : ''}</p>`, 'Clear draft', () => {
+    if (S.phase === 'setup') return; S.managers.forEach(x => Object.assign(x, { squad: [], captain: null, locked: false }));
+    if (S.phase !== 'draft') { S.phase = 'draft'; S.shown = 0; S.picks = []; S.draft = { ...(S.draft || {}), order: S.draft?.order || S.managers.map(x => x.id), n: 0, deadline: null, capFor: null }; }
+    Object.assign(S.draft, { n: 0, deadline: null, capFor: null }); U.drafter = null; save(); go('draft'); sfx('whoosh'); toast('Draft cleared. Back to pick 1.'); });
+  if (id === 'undopick') return ask(`<h3>Undo the last pick?</h3><p>That manager gets the turn back with a fresh ${secs()} seconds.</p>`, 'Undo pick', () => {
+    const dr = S.draft; if (!dr.n) return; const mg = M(seq()[dr.n - 1]); mg.squad.pop(); Object.assign(mg, { captain: null, locked: false }); dr.n--; dr.capFor = null; dr.deadline = null; U.drafter = null; save(); render(); toast(`Undid ${mg.name}'s last pick`); });
+  // kickoff
+  if (id === 'kick') { if (S.managers.every(x => x.locked)) { S.phase = 'reveal'; S.shown = 0; save(); render(); sfx('horn'); anim(document.querySelector('.hidden-card'), 'zoomIn'); } return; }
+  if (id === 'revealnext') { if (U.rolling) return; U.rolling = true; b.disabled = true; const wait = RM() ? 150 : 1150; sfx('drumroll', wait / 1000); anim(document.querySelector('.hidden-card .q'), 'wobble', 'faster'); return setTimeout(() => { U.rolling = false; S.shown = (S.shown || 0) + 1; buzz(80); sfx('tada'); save(); render(); const rv = document.querySelector('.reveal'), mg = S.managers[S.shown - 1];
+    anim(rv, 'flipInX'); rv?.querySelectorAll('.bk .item').forEach((el, i) => anim(el, 'fadeInRight', 'faster', 350 + i * 110));
+    S.shown >= S.managers.length ? cannons({ colors: [mc(mg), '#ffd400', '#ffffff', '#111111'] }) : party({ origin: { y: .6 }, colors: [mc(mg), '#ffd400', '#ffffff', '#111111'] }); rv?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, wait); }
+  if (id === 'live') { S.phase = 'live'; save(); go('commish'); sfx('horn'); cannons({ particleCount: 140 }); party({ particleCount: 120, spread: 120 }); return; }
+  // commish
+  if (id === 'all') { U.showAll = !U.showAll; }
+  if (d.sel) { sfx('swoosh'); openSheet(d.sel); return; }
+  if (id === 'usepick') return pickModal();
+  if (id === 'undo') { const l = S.log[S.log.length - 1]; if (l) { dropLog(l.id); sfx('undo'); toast(`Undone: ${P(l.pid)?.name} · ${l.ev}`); } }
+  if (d.undo) { dropLog(d.undo); sfx('undo'); toast('Entry removed'); }
+  save(); render();
+});
+function award(pid, ev) {
+  if (S.ft) return toast('Full time: scoring is locked');
+  U.q = ''; // clear the guest search so the next guest is one tap away
+  const l = { id: uid(), pid, ev: ev.name, pts: ev.pts, tier: ev.tier, t: Date.now() };
+  const prevLog = S.log, b4 = table(prevLog);
+  S.log = [...prevLog, l];
+  const af = table(), name = P(pid).name, sign = ev.pts > 0 ? '+' : '';
+  // who this helps
+  const delta = m => af.find(r => r.mg.id === m.id).total - b4.find(r => r.mg.id === m.id).total;
+  const hits = S.managers.filter(m => m.squad.includes(pid)).sort((a, b) => delta(b) - delta(a)).map(m => `${m.name} ${delta(m) >= 0 ? '+' : ''}${delta(m)}${m.captain === pid ? ' ★' : ''}`);
+  const sc = score(), got = entryPts(l, sc), trig = sc.trig.filter(t => t.logId === l.id);
+  // moments, most exciting first
+  const mo = [];
+  if (!prevLog.length) mo.push(['First blood!', `${name} · ${ev.name}`, 'party-popper']);
+  const top = tb => tb.length && tb[0].total > 0 && (tb.length < 2 || tb[0].total > tb[1].total) ? tb[0].mg.id : null;
+  const t0 = top(b4), t1 = top(af);
+  if (t1 && t1 !== t0 && prevLog.length) mo.push([`${M(t1).name} goes top!`, `thanks to ${name}`, 'crown']);
+  for (const t of trig) mo.push({ high: [`${name} is BOOSTED!`, 'High tier now scores double for them', 'zap'],
+    repeat: [`${name}: ${REPEAT_AT} in a row!`, `${ev.name} now scores double`, 'zap'],
+    full: [`${name} completes the set!`, `Every lower-tier event: +${FULL_SET_BONUS} bonus`, 'sparkles'],
+    streak: [`Hot streak: ${name}!`, `${STREAK} medium in a row: Double pick unlocked`, 'sparkles'] }[t.kind].concat(t.kind));
+  const maxB4 = Math.max(0, ...b4.map(x => x.total));
+  for (const ms of MILESTONES) { if (maxB4 >= ms) continue; const x = af.find(r => r.total >= ms && (b4.find(y => y.mg.id === r.mg.id)?.total || 0) < ms); if (x) { mo.push([`${x.mg.name} hits ${ms}!`, 'First manager there tonight', 'trophy']); break; } }
+  if (b4.length > 1) { const last = b4[b4.length - 1]; // a clear last place who is now above someone
+    if (last.total < b4[b4.length - 2].total) { const mine = af.find(x => x.mg.id === last.mg.id).total; if (af.some(x => x.mg.id !== last.mg.id && x.total < mine)) mo.push([`${last.mg.name} escapes the bottom!`, `Comeback powered by ${name}`, 'trending-up']); } }
+  hofMoments(prevLog, b4, af, mo);
+  if (isHot(pid) && !isHot(pid, prevLog)) mo.push([`${name} is on fire!`, `${HOT_N} moments in ${HOT_MINS} minutes`, 'flame']);
+  S.moments = (S.moments || []).concat(mo.map(([title, sub, icon, trig]) => ({ logId: l.id, t: l.t, title, sub, icon, ...(trig ? { trig } : {}) })));
+  const now_ = Date.now(); U.combo = now_ - (U.lastAward || 0) < 10000 ? (U.combo || 0) + 1 : 0; U.lastAward = now_;
+  save(); render(); buzz(mo.length ? [60, 40, 90] : 30); sfx('coin', ev.pts, U.combo, S.managers.some(m => m.captain === pid));
+  if (mo.length) { const tm = mo[0][2] === 'crown' && M(table()[0].mg.id); banner(mo[0][0], mo[0][1], mo[0][2], tm ? mc(tm) : null); }
+  if (trig.some(t => t.kind === 'streak') && pending().length) setTimeout(pickModal, RM() ? 0 : 2800);
+  toast(`${U.combo ? `Combo ×${U.combo + 1}! ` : ''}${sign}${got}${got !== ev.pts ? ' ⚡' : ''} ${name} · ${ev.name}${hits.length ? ' → ' + hits.join(', ') : ' (not in a squad)'}`, ['Undo', () => { dropLog(l.id); U.combo = 0; U.lastAward = 0; sfx('undo'); save(); render(); if (U.sheet) drawSheet(); toast('Undone'); }]);
+}
+let bt;
+function banner(title, sub, icon = 'party-popper', color) {
+  const ly = document.getElementById('layer'); ly.querySelector('.bwrap')?.remove(); clearTimeout(bt);
+  const w = document.createElement('div'); w.className = 'bwrap';
+  const d = document.createElement('div'); d.className = 'banner'; d.setAttribute('role', 'status'); if (color) d.style.background = color;
+  const h = document.createElement('h2'); h.textContent = title; const p = document.createElement('p'); p.textContent = sub; d.innerHTML = ic(icon, icon === 'flame' || icon === 'crown' ? 'fill' : ''); d.append(h, p);
+  w.append(d); ly.append(w); anim(d, 'bounceIn'); anim(d.querySelector('.ic'), icon === 'crown' ? 'tada' : 'swing', '', 500);
+  setTimeout(() => sfx({ crown: 'crown', flame: 'fire', 'trending-up': 'rise', zap: 'boost', sparkles: 'crown' }[icon] || 'fanfare'), 380);
+  if (icon === 'flame') party({ particleCount: 60, spread: 55, colors: ['#ff2e88', '#ffd400', '#ff7a00'] });
+  else if (icon === 'crown') cannons({ colors: [color || '#ff2e88', '#ffd400', '#ffffff', '#111111'] });
+  else party(color ? { colors: [color, '#ffd400', '#ffffff', '#111111'] } : {});
+  bt = setTimeout(() => { anim(d, 'bounceOut', 'faster'); setTimeout(() => w.remove(), RM() ? 0 : 520); }, 2400);
+}
+function openSheet(pid) {
+  closeSheet(); U.sheet = pid;
+  const bg = document.createElement('div'); bg.className = 'sheetbg'; bg.onclick = closeSheet;
+  const sh = document.createElement('div'); sh.className = 'sheet'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true');
+  sh.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.close !== undefined) return closeSheet();
+    const ev = E(b.dataset.ev); if (!ev) return;
+    award(U.sheet, ev);
+    if (ev.tier === 'Per-occurrence') drawSheet(); else closeSheet();
+  });
+  document.getElementById('layer').append(bg, sh); drawSheet(); dragSheet(sh, bg);
+  sh.querySelector('[data-close]').focus();
+}
+function drawSheet() {
+  const sh = document.querySelector('.sheet'); if (!sh) return;
+  const p = P(U.sheet), pts = playerPts()[p.id] || 0;
+  const in_ = S.managers.filter(x => x.squad.includes(p.id)).map(x => esc(x.name) + (x.captain === p.id ? ` (${ic('star', 'fill')} C)` : ''));
+  const n = ev => S.log.filter(l => l.pid === p.id && l.ev === ev.name).length, sc = score(), x = sc.g[p.id] || { high: 0, streak: 0, low: new Set(), full: false };
+  const hint = { 'High tier': x.high >= HIGH_BOOST_AT ? 'BOOSTED: every high tier ×2' : x.high ? '1 more = ×2 boost' : `${HIGH_BOOST_AT} = ×2 boost`,
+    'Medium tier': `${x.streak}/${STREAK} in a row${x.streak === STREAK - 1 ? ': 1 more = Double pick!' : ''}`,
+    'Lower tier': x.full ? `Set complete +${FULL_SET_BONUS}` : `Set ${x.low.size}/${sc.lower.length}: all = +${FULL_SET_BONUS}`,
+    'Per-occurrence': `${REPEAT_AT}th repeat on = ×2` };
+  sh.innerHTML = `<div class="grab"></div><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div class="who">${gav(p, 'lg')}<div><h2 style="margin:0">${esc(p.name)}${fire(p.id)}</h2>
+    <div class="muted">${pts} pts tonight · ${in_.length ? 'In: ' + in_.join(', ') : 'Not in any squad'}</div></div></div><button class="x" data-close aria-label="Close">${ic('x')}</button></div>
+    ${TIERS.map(t => { const es = S.events.filter(e => e.tier === t); return es.length ? `<div class="tier t${TIERS.indexOf(t)}">${t}${hint[t] ? `<span class="hint ${/BOOSTED|1 more|complete/.test(hint[t]) ? 'hot' : ''}">${hint[t]}</span>` : ''}</div><div class="ev">${es.map(e => { const bx = nextBoost(p.id, e, sc), done = t === 'Lower tier' && x.low.has(e.name);
+      return `<button data-ev="${e.id}" class="${bx > 1 ? 'boost' : ''} ${done ? 'done' : ''}">${stk(e)}<b>${e.pts > 0 ? '+' : ''}${e.pts * bx}</b><span>${bx > 1 ? `<span class="bx">${ic('zap', 'fill')}×2</span> ` : ''}${esc(e.name)}${t === 'Per-occurrence' && n(e) ? ` <span class="muted">· ×${n(e)} so far</span>` : ''}${done ? ` <span class="muted">· done ✓</span>` : ''}</span></button>`; }).join('')}</div>` : ''; }).join('')}`;
+}
+function pickModal() {
+  const q = pending()[0]; if (!q || document.querySelector('.modal.pick')) return; closeSheet();
+  const mg = M(q.mid), l = document.getElementById('layer'), d = document.createElement('div'); d.className = 'modal pick';
+  d.innerHTML = `<div class="card" style="border-top:10px solid ${mc(mg)}"><div class="row" style="flex-wrap:nowrap">${av(mg, 'lg')}<h2 style="margin:0">${esc(mg.name)}: Double pick!</h2></div>
+    <p>${esc(P(q.pid).name)} hit ${STREAK} medium-tier events in a row. Pass the phone to <b>${esc(mg.name)}</b>: choose one player to score <b>double from now on</b>. Not your captain.</p>
+    <div class="list">${eligible(mg).map(id => `<button data-vp="${id}" style="display:flex;gap:10px;align-items:center;text-align:left">${gav(P(id), 'sm')}<span style="flex:1">${esc(P(id).name)}</span>${ic('zap', 'fill')}</button>`).join('')}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button data-a="later">Later</button></div></div>`;
+  d.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.a === 'later') { d.remove(); render(); return; }
+    const pid = b.dataset.vp; if (!pid) return; S.picks = (S.picks || []).concat({ mid: mg.id, logId: q.logId, pid });
+    S.moments = (S.moments || []).concat({ logId: q.logId, t: Date.now(), title: `${mg.name} doubles ${P(pid).name}`, sub: 'Double pick from a medium streak', icon: 'zap', pick: mg.id });
+    save(); d.remove(); render(); banner(`${P(pid).name} is doubled!`, `${mg.name}'s Double pick: ×2 from now on`, 'zap', mc(mg)); buzz([60, 40, 90]);
+    if (pending().length) setTimeout(pickModal, RM() ? 0 : 2700); });
+  l.append(d); d.querySelector('[data-vp]')?.focus(); sfx('lock');
+}
+/* ---------- draft order reveals: a snake for snake drafts, a wheel for random ones ---------- */
+function orderModal(html) {
+  const l = document.getElementById('layer'); l.querySelector('.modal.fx')?.remove();
+  const d = document.createElement('div'); d.className = 'modal fx'; d.innerHTML = `<div class="card wide">${html}</div>`;
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-a=no]')) d.remove(); });
+  l.append(d); return d;
+}
+function snakeModal() {
+  const s = seq(), N = S.managers.length, T = s.length; if (!T) return;
+  const cells = s.map((id, k) => { const r = Math.floor(k / N), c = r % 2 ? N - 1 - k % N : k % N; return `<div class="snc" data-k="${k}" title="${esc(M(id).name)}" style="grid-row:${r + 1};grid-column:${c + 1}">${av(M(id))}<span>${k + 1}</span></div>`; }).join('');
+  const d = orderModal(`<h2>Snake order</h2><p class="muted" id="sncap"></p><div class="sngrid" style="--n:${N}"><svg aria-hidden="true"><path class="sno"/><path class="snb"/><g class="snh"><path class="tg" d="M9 0h8l3-3M17 0l3 3"/><circle class="hd" r="10"/><circle class="eye" cx="3" cy="-4.5" r="2.6"/><circle class="eye" cx="3" cy="4.5" r="2.6"/></g></svg>${cells}</div>
+    <div class="row" style="justify-content:flex-end"><button data-a="no">Close</button><button class="pri" id="snnext">Next pick →</button></div>`);
+  const grid = d.querySelector('.sngrid'), o = d.querySelector('.sno'), b = d.querySelector('.snb'), h = d.querySelector('.snh'), btn = d.querySelector('#snnext'), cap = d.querySelector('#sncap');
+  let pts = [], cum = [], L = 40, k = 0, busy = false;
+  const at = dist => { if (pts.length < 2) return [pts[0][0], pts[0][1], 0];
+    let i = 1; while (i < pts.length - 1 && dist > cum[i]) i++;
+    const a = pts[i - 1], c = pts[i], t = Math.max(0, Math.min(1, (dist - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1)));
+    return [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t, Math.atan2(c[1] - a[1], c[0] - a[0]) * 180 / Math.PI]; };
+  const place = dist => { o.style.strokeDashoffset = b.style.strokeDashoffset = L - dist; const [x, y, ang] = at(dist); h.setAttribute('transform', `translate(${x} ${y}) rotate(${ang})`); };
+  const layout = () => { const g = grid.getBoundingClientRect();
+    pts = s.map((_, i) => { const r = grid.querySelector(`[data-k="${i}"]`).getBoundingClientRect(); return [r.left - g.left + r.width / 2, r.bottom - g.top - 11]; });
+    cum = pts.map((p, i) => 0); for (let i = 1; i < pts.length; i++) cum[i] = cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    L = Math.max(30, Math.min(g.width / N * 1.5, 110)); const dp = 'M' + pts.map(p => p.join(' ')).join('L');
+    o.setAttribute('d', dp); b.setAttribute('d', dp); o.style.strokeDasharray = b.style.strokeDasharray = `${L} ${cum[T - 1] + L + 20}`; place(cum[k]); };
+  const mark = () => { const r = Math.floor(k / N); cap.textContent = `Pick ${k + 1} of ${T} · Round ${r + 1} · ${M(s[k]).name}`;
+    grid.querySelector('.snc.cur')?.classList.remove('cur'); const c = grid.querySelector(`[data-k="${k}"]`); c.classList.add('on', 'cur'); anim(c, 'bounceIn', 'faster');
+    if (k === T - 1) btn.textContent = "Let's draft!"; };
+  const onR = () => { if (!d.isConnected) return removeEventListener('resize', onR); layout(); }; addEventListener('resize', onR);
+  requestAnimationFrame(() => { layout(); mark(); sfx('start'); });
+  btn.onclick = () => { if (busy) return; if (k >= T - 1) return d.remove();
+    busy = true; btn.disabled = true; const from = cum[k], to = cum[k + 1], dur = RM() ? 0 : Math.min(1500, 700 + (to - from) * 4), t0 = performance.now(); sfx('swoosh');
+    const step = now => { const p = dur ? Math.min(1, (now - t0) / dur) : 1, e = p < .5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2; place(from + (to - from) * e);
+      if (p < 1) return requestAnimationFrame(step); k++; mark(); sfx('coin', 1, k % 7); busy = false; btn.disabled = false; };
+    requestAnimationFrame(step); };
+  btn.focus();
+}
+function wheelModal() {
+  const s = seq(), N = S.managers.length, T = s.length; if (!T) return; let k = 0, rot = 0, busy = false;
+  const d = orderModal(`<h2>Spin for the order</h2><p class="muted" id="wcap"></p><div class="wheel"><span class="wptr"></span><svg id="wsvg" viewBox="-100 -100 200 200" aria-hidden="true"></svg></div><div id="wout"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button data-a="no">Close</button><button class="pri" id="wspin">${ic('play')}Spin</button></div>`);
+  const svg = d.querySelector('#wsvg'), btn = d.querySelector('#wspin'), cap = d.querySelector('#wcap'), out = d.querySelector('#wout');
+  const left = () => { const r = Math.floor(k / N), got = s.slice(r * N, k); return S.draft.order.filter(id => !got.includes(id)); };
+  const pt = a => [95 * Math.sin(a * Math.PI / 180), -95 * Math.cos(a * Math.PI / 180)];
+  const draw = () => { const ids = left(), n = ids.length, w = 360 / n;
+    svg.innerHTML = ids.map((id, i) => { const mg = M(id), [x1, y1] = pt(i * w), [x2, y2] = pt((i + 1) * w);
+      const seg = n === 1 ? `<circle r="95" fill="${mc(mg)}"/>` : `<path d="M0 0L${x1} ${y1}A95 95 0 ${w > 180 ? 1 : 0} 1 ${x2} ${y2}Z" fill="${mc(mg)}" stroke="#111" stroke-width="2"/>`;
+      return seg + `<g transform="rotate(${(i + .5) * w})"><text y="-62" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-family="Anton,sans-serif" font-size="20">${esc(ini(mg.name))}</text></g>`; }).join('') + '<circle r="14" fill="#0c0e2b" stroke="#111" stroke-width="3"/>';
+    cap.textContent = k < T ? `Round ${Math.floor(k / N) + 1} of ${SQUAD} · spinning for pick ${k % N + 1}` : 'Every pick is set.'; };
+  const list = () => { let h = ''; for (let r = 0; r * N < k; r++) h += `<div class="wround"><b style="width:72px">Round ${r + 1}</b>${s.slice(r * N, Math.min(k, (r + 1) * N)).map((id, i) => `<span class="tag">${av(M(id), 'sm')}${i + 1}. ${esc(M(id).name)}</span>`).join('')}</div>`; out.innerHTML = h; };
+  draw();
+  btn.onclick = () => { if (busy) return; if (k >= T) return d.remove();
+    busy = true; btn.disabled = true; const ids = left(), w = 360 / ids.length, c = (ids.indexOf(s[k]) + .5) * w;
+    rot = rot - rot % 360 + 1800 + (360 - c); svg.style.transition = ''; svg.style.transform = `rotate(${rot}deg)`;
+    if (!RM()) for (let i = 0; i < 36; i++) setTimeout(() => sfx('tick', 20), (1 - Math.sqrt(1 - i / 36)) * 3000);
+    setTimeout(() => { const mg = M(s[k]); k++; list(); sfx('tada'); cap.textContent = `Pick ${(k - 1) % N + 1}: ${mg.name}!`; anim(out.lastElementChild?.lastElementChild, 'bounceIn');
+      setTimeout(() => { svg.style.transition = 'none'; rot = 0; svg.style.transform = 'rotate(0deg)'; draw(); busy = false; btn.disabled = false;
+        btn.innerHTML = k >= T ? "Let's draft!" : `${ic('play')}${k % N === 0 ? `Spin round ${k / N + 1}` : 'Spin'}`; }, RM() ? 0 : 1000); }, RM() ? 0 : 3300); };
+  btn.focus();
+}
+/* ---------- Snake-off: every manager plays 30s of Snake; highest score picks first, then a snake draft ---------- */
+function snakeOff() {
+  if (S.phase !== 'draft' || S.draft.n || S.draft.deadline || S.draft.capFor) return;
+  const ids = [...S.draft.order], sc = {}, N = 16, C = 20, SECS = 30; let i = 0, timer = null, keyH = null;
+  const d = orderModal(`<h2>Snake-off</h2><div id="sobody"></div>`), body = d.querySelector('#sobody');
+  const stop = () => { clearInterval(timer); timer = null; if (keyH) removeEventListener('keydown', keyH); keyH = null; };
+  const intro = () => { const mg = M(ids[i]);
+    body.innerHTML = `<div class="gate" style="padding:10px 0">${av(mg, 'xl')}<p class="muted" style="margin:10px 0 0">Player ${i + 1} of ${ids.length}</p><h1>${esc(mg.name)}</h1><p>Pass them the phone. ${SECS} seconds: beer bottles are 1 point, a full pitcher is 3. Pills or a crash end your run, and the walls close in every 5 seconds. Swipe on the board or use the arrows.</p></div>
+      <div class="row" style="justify-content:flex-end"><button data-a="no">Close</button><button class="pri" id="sogo">${ic('play')}I'm ${esc(mg.name)}, go!</button></div>`;
+    body.querySelector('#sogo').onclick = play; body.querySelector('#sogo').focus(); };
+  const play = () => {
+    const mg = M(ids[i]), col = mc(mg);
+    body.innerHTML = `<div class="row" style="justify-content:space-between"><b>${esc(mg.name)}</b><span><b id="sos">0</b> pts · <b id="sot">${SECS}</b>s</span></div><canvas class="socv" width="${N * C}" height="${N * C}" aria-label="Snake game"></canvas>
+      <div class="dpad"><span></span><button data-dir="0,-1" aria-label="Up">▲</button><span></span><button data-dir="-1,0" aria-label="Left">◀</button><button data-dir="0,1" aria-label="Down">▼</button><button data-dir="1,0" aria-label="Right">▶</button></div>`;
+    const cv = body.querySelector('canvas'), cx = cv.getContext('2d'), so = body.querySelector('#sos'), st = body.querySelector('#sot');
+    let sn = [[7, 8], [6, 8], [5, 8]], dir = [1, 0], q = [], pts = 0; const end = Date.now() + SECS * 1000;
+    let fx = [], gulpT = 0, warned = -1;
+    const burst = (x, y, col, txt) => { const t = performance.now(), X = x * C + C / 2, Y = y * C + C / 2; if (txt) fx.push({ X, Y, txt, col, t }); if (!RM()) for (let n = 0; n < 10; n++) { const a = n / 10 * 6.283, v = 1.5 + Math.random() * 2; fx.push({ X, Y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, col, t }); } };
+    const drawFx = () => { const now = performance.now(); fx = fx.filter(f => now - f.t < 700); fx.forEach(f => { const p = (now - f.t) / 700; cx.globalAlpha = 1 - p; cx.fillStyle = f.col; if (f.txt) { cx.font = '20px Anton, sans-serif'; cx.textAlign = 'center'; cx.fillText(f.txt, f.X, f.Y - 8 - p * 26); } else { const k = p * 16; cx.fillRect(f.X + f.vx * k - 2, f.Y + f.vy * k - 2, 4, 4); } }); cx.globalAlpha = 1; };
+    const t0 = Date.now(), PILLS = 1; let box = { x0: 0, y0: 0, x1: N - 1, y1: N - 1 }, shr = 0, items = [];
+    const inside = ([x, y]) => x >= box.x0 && x <= box.x1 && y >= box.y0 && y <= box.y1;
+    const spot = away => { const c = []; for (let x = box.x0; x <= box.x1; x++) for (let y = box.y0; y <= box.y1; y++) { if (sn.some(s => s[0] === x && s[1] === y) || items.some(i => i.x === x && i.y === y)) continue; if (away && Math.abs(x - sn[0][0]) + Math.abs(y - sn[0][1]) < 4) continue; c.push([x, y]); } return c.length ? c[Math.floor(Math.random() * c.length)] : null; };
+    const add = k => { const f = spot(k === 'pill'); if (f) items.push({ x: f[0], y: f[1], k }); };
+    const fill = () => { if (!items.some(i => i.k === 'beer')) add('beer'); for (let t = 0; t < 4 && items.filter(i => i.k === 'pill').length < PILLS; t++) add('pill'); };
+    fill();
+    const bottle = (X, Y) => { cx.fillStyle = '#c8741a'; cx.fillRect(X + 6, Y + 8, 8, 11); cx.fillRect(X + 8, Y + 3, 4, 6); cx.fillStyle = '#ffd400'; cx.fillRect(X + 7, Y + 1, 6, 2); cx.fillStyle = '#fff'; cx.fillRect(X + 6, Y + 11, 8, 4); };
+    const pitcher = (X, Y) => { cx.fillStyle = 'rgba(255,255,255,.35)'; cx.fillRect(X + 2, Y + 3, 13, 16); cx.fillStyle = '#ffb000'; cx.fillRect(X + 3, Y + 8, 11, 10); cx.fillStyle = '#fff'; cx.fillRect(X + 2, Y + 3, 13, 5); cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.strokeRect(X + 15, Y + 8, 3, 7); };
+    const pill = (X, Y) => { cx.lineWidth = 7; cx.lineCap = 'round'; cx.strokeStyle = '#ff2e88'; cx.beginPath(); cx.moveTo(X + 5, Y + 15); cx.lineTo(X + 10, Y + 10); cx.stroke(); cx.strokeStyle = '#fff'; cx.beginPath(); cx.moveTo(X + 10, Y + 10); cx.lineTo(X + 15, Y + 5); cx.stroke(); cx.lineCap = 'butt'; };
+    const turn = (x, y) => { const last = q.length ? q[q.length - 1] : dir; if ((last[0] === -x && last[1] === -y) || (last[0] === x && last[1] === y)) return; if (q.length < 2) { q.push([x, y]); sfx('turn'); } };
+    keyH = e => { const k = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] }[e.key]; if (k) { e.preventDefault(); turn(...k); } };
+    addEventListener('keydown', keyH);
+    body.querySelectorAll('[data-dir]').forEach(b => b.onpointerdown = e => { e.preventDefault(); turn(...b.dataset.dir.split(',').map(Number)); });
+    let sx = null, sy = null;
+    cv.onpointerdown = e => { sx = e.clientX; sy = e.clientY; };
+    cv.onpointermove = e => { if (sx === null) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return; Math.abs(dx) > Math.abs(dy) ? turn(Math.sign(dx), 0) : turn(0, Math.sign(dy)); sx = e.clientX; sy = e.clientY; };
+    cv.onpointerup = cv.onpointercancel = () => { sx = null; };
+    const draw = () => { const bw = box.x1 - box.x0 + 1, bh = box.y1 - box.y0 + 1; cx.fillStyle = '#2a0d2e'; cx.fillRect(0, 0, N * C, N * C); cx.fillStyle = '#0c0e2b'; cx.fillRect(box.x0 * C, box.y0 * C, bw * C, bh * C);
+      cx.fillStyle = 'rgba(255,255,255,.07)'; for (let x = box.x0; x <= box.x1; x++) for (let y = box.y0; y <= box.y1; y++) cx.fillRect(x * C + C / 2 - 1, y * C + C / 2 - 1, 2, 2);
+      const nt = (shr + 1) * 5000 - 1000 - (Date.now() - t0), warn = shr < 6 && nt > 0 && nt < 1000 && !RM();
+      cx.strokeStyle = warn && Math.floor(nt / 120) % 2 ? '#ffd400' : '#ff2e88'; cx.lineWidth = warn ? 5 : 3; cx.strokeRect(box.x0 * C + 1.5, box.y0 * C + 1.5, bw * C - 3, bh * C - 3);
+      if (warn) { const k2 = shr + 1, a = Math.ceil(k2 / 2), b = Math.floor(k2 / 2); cx.setLineDash([6, 6]); cx.strokeStyle = 'rgba(255,212,0,.6)'; cx.lineWidth = 2; cx.strokeRect(a * C + 1, b * C + 1, (N - 2 * a) * C - 2, (N - 2 * b) * C - 2); cx.setLineDash([]); }
+      const now = performance.now(); items.forEach(i => { const s = RM() ? 1 : 1 + .08 * Math.sin(now / 160 + i.x + i.y * 2), r = i.k === 'pill' && !RM() ? Math.sin(now / 220 + i.x) * .25 : 0; cx.save(); cx.translate(i.x * C + C / 2, i.y * C + C / 2); cx.rotate(r); cx.scale(s, s); cx.translate(-C / 2, -C / 2);
+        if (i.k === 'pitcher') { cx.fillStyle = `rgba(255,212,0,${.18 + .1 * Math.sin(now / 120)})`; cx.beginPath(); cx.arc(C / 2, C / 2, C / 2 + 2, 0, 7); cx.fill(); }
+        ({ beer: bottle, pitcher, pill })[i.k](0, 0); cx.restore(); });
+      sn.forEach(([x, y], k) => { cx.fillStyle = col; cx.globalAlpha = k ? Math.max(.55, 1 - k * .03) : 1; const gr = k ? 0 : Math.max(0, 3 - (performance.now() - gulpT) / 50); cx.fillRect(x * C + 1 - gr, y * C + 1 - gr, C - 2 + 2 * gr, C - 2 + 2 * gr); });
+      cx.globalAlpha = 1; const [hx, hy] = sn[0]; cx.fillStyle = '#fff';
+      const ex = dir[1] ? [-4, 4] : [dir[0] * 4, dir[0] * 4], ey = dir[0] ? [-4, 4] : [dir[1] * 4, dir[1] * 4];
+      for (let k = 0; k < 2; k++) { cx.beginPath(); cx.arc(hx * C + C / 2 + ex[k], hy * C + C / 2 + ey[k], 2.6, 0, 7); cx.fill(); } drawFx(); };
+    const finish = (crash, why) => { stop(); sc[mg.id] = pts; buzz(crash ? 200 : [60, 40, 90]); sfx(why === 'pill' ? 'pill' : crash ? 'buzzer' : 'tada'); if (crash) anim(cv, 'headShake'); i++;
+      setTimeout(() => { if (!d.isConnected) return;
+        body.innerHTML = `<div class="gate" style="padding:10px 0">${av(mg, 'lg')}<h1>${why === 'pill' ? 'Pills!' : why === 'wall' ? 'Squashed!' : crash ? 'Crashed!' : 'Time!'}</h1><p><b>${esc(mg.name)}</b> scored <b>${pts}</b>.</p></div><div class="row" style="justify-content:flex-end"><button data-a="no">Close</button><button class="pri" id="sonext">${i < ids.length ? `Next: ${esc(M(ids[i]).name)} →` : 'See the results →'}</button></div>`;
+        body.querySelector('#sonext').onclick = () => i < ids.length ? intro() : results(); body.querySelector('#sonext').focus(); }, crash ? 500 : 0); };
+    const step = () => { if (!d.isConnected) return stop(); const left = end - Date.now(), sl = Math.max(0, Math.ceil(left / 1000)); if (st.textContent != sl && sl <= 5 && sl > 0) { sfx('tick', sl); anim(st, 'heartBeat', 'faster'); } st.textContent = sl; if (left <= 0) return finish(false);
+      const el = Date.now() - t0, k = Math.min(6, Math.floor((el + 1000) / 5000));
+        if (k === shr && shr < 6 && warned !== shr && (shr + 1) * 5000 - 1000 - el < 1000) { warned = shr; sfx('warn'); }
+      if (k !== shr) { shr = k; const a = Math.ceil(k / 2), b = Math.floor(k / 2); box = { x0: a, x1: N - 1 - a, y0: b, y1: N - 1 - b }; sfx('wall'); buzz(30); anim(cv, 'headShake', 'faster');
+        items = items.filter(i => inside([i.x, i.y])); const bad = sn.findIndex(s => !inside(s)); if (bad === 0) return finish(true, 'wall'); if (bad > 0) sn = sn.slice(0, bad); fill(); }
+      if (q.length) dir = q.shift(); const h = [sn[0][0] + dir[0], sn[0][1] + dir[1]], it = items.find(i => i.x === h[0] && i.y === h[1]);
+      if (it?.k === 'pill') { burst(h[0], h[1], '#ff2e88', '✕'); sn.unshift(h); draw(); return finish(true, 'pill'); }
+      const eat = !!it;
+      if (!inside(h) || sn.slice(0, eat ? sn.length : -1).some(s => s[0] === h[0] && s[1] === h[1])) return finish(true);
+      sn.unshift(h); if (eat) { const g = it.k === 'pitcher' ? 3 : 1; pts += g; so.textContent = pts; sfx('coin', g, pts % 7); sfx(g > 1 ? 'chug' : 'slurp'); burst(h[0], h[1], g > 1 ? '#ffd400' : '#ff9a2e', '+' + g); gulpT = performance.now(); anim(so, 'rubberBand', 'faster'); items = items.filter(i => i !== it); if (it.k === 'beer' && !items.some(i => i.k === 'pitcher') && Math.random() < .3) { add('pitcher'); sfx('appear'); } fill(); } else sn.pop(); draw(); };
+    draw(); sfx('start'); timer = setInterval(step, 140);
+    const loop = () => { if (!cv.isConnected) return; draw(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+  };
+  const results = () => {
+    const sh = [...ids]; for (let k = sh.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [sh[k], sh[j]] = [sh[j], sh[k]]; }
+    const order = sh.sort((a, b) => (sc[b] || 0) - (sc[a] || 0));
+    body.innerHTML = `<p class="muted">Highest score picks first, then the order snakes back. Ties are settled at random.</p><div class="list">${order.map((id, k) => `<div class="item"><span class="pos" style="font-size:22px;width:28px">${k + 1}</span>${av(M(id))}<span class="n">${esc(M(id).name)}</span><span class="price">${sc[id] || 0}</span></div>`).join('')}</div>
+      <div class="row" style="justify-content:flex-end;margin-top:12px"><button data-a="no">Close</button><button class="pri" id="solock">${ic('lock')}Use this order</button></div>`;
+    sfx('crown'); cannons({ colors: [mc(M(order[0])), '#ffd400', '#ffffff', '#111111'] });
+    body.querySelector('#solock').onclick = () => { const dr = S.draft; if (S.phase !== 'draft' || dr.n || dr.deadline || dr.capFor) { d.remove(); return toast('Too late: the draft has started'); }
+      const rest = dr.order.filter(id => !order.includes(id)); dr.order = order.filter(id => M(id)).concat(rest); dr.mode = 'snake'; dr.rounds = null; S.draftMode = 'snake';
+      save(); d.remove(); render(); toast(`${M(dr.order[0]).name} picks first!`); };
+  };
+  intro();
+}
+/* ---------- Final whistle, full time, Night Wrapped and the Hall of Fame ----------
+   Display only: none of this changes how points are scored. The Hall of Fame lives in its own
+   storage key, so Reset and new games keep it. */
+const HOF_KEY = 'pfl-hof-v1', INJ_MINS = 10;
+const hofGet = () => { try { return JSON.parse(localStorage.getItem(HOF_KEY)) || { nights: [] }; } catch { return { nights: [] }; } };
+const hofPut = h => { try { localStorage.setItem(HOF_KEY, JSON.stringify(h)); } catch {} };
+const dShort = t => new Date(t).toLocaleDateString([], { day: 'numeric', month: 'short' });
+// records from every saved night except this one, so tonight is measured against the past
+function hofStats(skip = S.nightId) {
+  const ns = hofGet().nights.filter(n => n.id !== skip).sort((a, b) => a.t - b.t); if (!ns.length) return null;
+  let best = null, guest = null; const wins = {}, disp = {};
+  for (const n of ns) {
+    for (const s of n.scores) if (!best || s.v > best.v) best = { n: s.n, v: s.v, t: n.t };
+    if (n.guest && (!guest || n.guest.v > guest.v)) guest = { ...n.guest, t: n.t };
+    for (const w of n.winners) { const k = norm(w); wins[k] = (wins[k] || 0) + 1; disp[k] = w; }
+  }
+  const last = ns[ns.length - 1], champ = last.winners[0]; let streak = 0;
+  if (champ) for (let i = ns.length - 1; i >= 0 && ns[i].winners.some(w => norm(w) === norm(champ)); i--) streak++;
+  const most = Object.entries(wins).sort((a, b) => b[1] - a[1])[0];
+  return { ns, best, guest, champ: champ ? { n: champ, streak } : null, most: most ? { n: disp[most[0]], v: most[1] } : null };
+}
+function hofRecord() {
+  const t = table(), pp = playerPts(), h = hofGet(), top = t[0]?.total || 0;
+  const g = Object.entries(pp).sort((a, b) => b[1] - a[1])[0];
+  const night = { id: S.nightId ||= uid(), t: S.ftAt, winners: top > 0 ? t.filter(r => r.total === top).map(r => r.mg.name) : [],
+    scores: t.map(r => ({ n: r.mg.name, v: r.total })), guest: g && g[1] > 0 ? { n: P(g[0])?.name || '?', v: g[1] } : null };
+  h.nights = h.nights.filter(n => n.id !== night.id).concat(night).slice(-60); hofPut(h);
+}
+const hofUnrecord = () => { const h = hofGet(); h.nights = h.nights.filter(n => n.id !== S.nightId); hofPut(h); };
+// live "new all-time record" moments, added to the award() moments list
+function hofMoments(prevLog, b4, af, mo) {
+  const st = hofStats(); if (!st) return;
+  const up = af.filter(r => r.total > st.best.v && (b4.find(x => x.mg.id === r.mg.id)?.total || 0) <= st.best.v).sort((a, b) => b.total - a.total)[0];
+  if (up && !af.some(r => r.mg.id !== up.mg.id && (b4.find(x => x.mg.id === r.mg.id)?.total || 0) > st.best.v))
+    mo.unshift(['NEW ALL-TIME RECORD!', `${up.mg.name} beats ${st.best.n}'s ${st.best.v} from ${dShort(st.best.t)}`, 'trophy']);
+  if (st.guest) { const a = playerPts(), b = playerPts(prevLog), pid = Object.keys(a).find(id => a[id] > st.guest.v && (b[id] || 0) <= st.guest.v && !Object.keys(b).some(o => o !== id && b[o] > st.guest.v));
+    if (pid) mo.unshift([`${P(pid).name}: best night ever!`, `${a[pid]} pts beats ${st.guest.n}'s ${st.guest.v}`, 'trophy']); }
+}
+function hofCard(open) {
+  const st = hofStats(null); if (!st) return '';
+  const recent = st.ns.slice(-5).reverse();
+  return `<details class="card hof" ${open ? 'open' : ''}><summary class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 style="margin:0">${ic('trophy')} Hall of Fame</h2>${ic('chevron-down', 'chev')}</summary>
+    ${st.champ ? `<div class="latest" style="background:var(--yel);color:#111">${ic('crown', 'fill')} ${S.ft && st.ns[st.ns.length - 1].id === S.nightId ? 'Champion' : 'Defending champion'}: <b>${esc(st.champ.n)}</b>${st.champ.streak > 1 ? ` · ${st.champ.streak} wins in a row` : ''}</div>` : ''}
+    <div class="recs">${[['Highest score', st.best && `${esc(st.best.n)} · ${st.best.v}`, st.best?.t], ['Best guest night', st.guest && `${esc(st.guest.n)} · ${st.guest.v}`, st.guest?.t], ['Most titles', st.most && `${esc(st.most.n)} · ${st.most.v}`]]
+      .filter(r => r[1]).map(([k, v, t]) => `<div><span class="muted">${k}</span><b>${v}</b>${t ? `<span class="muted">${dShort(t)}</span>` : ''}</div>`).join('')}</div>
+    <div class="list">${recent.map(n => `<div class="item"><span class="n">${n.winners.length ? esc(n.winners.join(' & ')) : 'No winner'}</span><span class="muted">${dShort(n.t)} · ${n.scores.length} managers</span><span class="price">${n.scores[0]?.v ?? 0}</span></div>`).join('')}</div>
+    <p class="muted">${st.ns.length} night${st.ns.length > 1 ? 's' : ''} played. Saved on this phone, and kept when you reset the game.</p><button id="hofclear">${ic('trash-2')}Clear Hall of Fame</button></details>`;
+}
+// ---- final whistle ----
+const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), mi = Math.floor(s % 3600 / 60), se = s % 60; return (h ? h + ':' + String(mi).padStart(2, '0') : mi) + ':' + String(se).padStart(2, '0'); };
+const hhmm = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+function fwCard() {
+  if (S.ft) return ''; const left = S.endAt ? S.endAt - Date.now() : null;
+  return `<div class="card fw ${left !== null && left <= 0 ? 'over' : ''}"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span>${ic('timer')} <b>Final whistle</b><br><span class="muted">${S.endAt ? left > 0 ? `Ends at ${hhmm(S.endAt)}. Last ${INJ_MINS} minutes are injury time.` : 'Time is up. Log the last ones, then blow full time.' : 'Set when the night ends, or blow it whenever you like.'}</span></span>${S.endAt ? `<b class="fwbig" id="fwbig">${left > 0 ? mmss(left) : '0:00'}</b>` : ''}</div>
+    <div class="row" style="margin-top:8px">${S.endAt ? `<button data-fw="15">+15 min</button><button data-fw="0">No timer</button>` : `<button data-fw="30">30 min</button><button data-fw="60">1 hour</button><button data-fw="120">2 hours</button>`}<button class="pri" id="fulltime" style="margin-left:auto">${ic('trophy')}Full time</button></div></div>`;
+}
+function ftCommish() {
+  return `<div class="card" style="text-align:center"><h2>${ic('lock')} Full time</h2><p>Scoring is locked. The final table and everyone's Night Wrapped are on the table screen.</p>
+    <div class="row" style="justify-content:center"><button class="pri" data-go="table">${ic('trophy')}See full time</button><button id="reopen">Reopen scoring</button></div></div>`;
+}
+function fwPill() {
+  const hud = document.querySelector('.hud'); if (!hud) return; let p = document.getElementById('fwpill');
+  const on = S.phase === 'live' && !S.ft && S.endAt;
+  if (!on) { p?.remove(); return; }
+  if (!p) { p = document.createElement('a'); p.id = 'fwpill'; p.href = '#commish'; hud.prepend(p); }
+  const left = S.endAt - Date.now(), inj = left <= INJ_MINS * 60000;
+  p.className = 'fwpill' + (inj ? ' inj' : '') + (left <= 0 ? ' over' : '');
+  p.innerHTML = `${ic('timer')}<span>${left > 0 ? (inj ? '+' : '') + mmss(left) : 'Full time?'}</span>`;
+  p.setAttribute('aria-label', left > 0 ? `${inj ? 'Injury time, ' : ''}${mmss(left)} left` : 'Time is up');
+}
+setInterval(() => {
+  if (S.phase !== 'live' || S.ft || !S.endAt) return fwPill();
+  const left = S.endAt - Date.now(), seen = S.fwSeen ||= {};
+  fwPill(); const big = document.getElementById('fwbig'); if (big) big.textContent = left > 0 ? mmss(left) : '0:00';
+  if (seen.at !== S.endAt) { S.fwSeen = { at: S.endAt, inj: left <= INJ_MINS * 60000, end: left <= 0 }; save(); return; }
+  if (!seen.inj && left <= INJ_MINS * 60000 && left > 0) { seen.inj = true; save(); banner('Injury time!', `${INJ_MINS} minutes left. Get the drama in.`, 'timer', '#ff2e88'); buzz([200, 80, 200]); }
+  if (!seen.end && left <= 0) { seen.end = true; save(); banner('Final whistle!', 'Commissioner: log the last ones, then tap Full time', 'trophy'); sfx('horn'); buzz([300, 100, 300]); if (view === 'commish') render(); }
+  else if (left > 0 && left <= 10000) sfx('tick', Math.ceil(left / 1000));
+}, 1000);
+// ---- full time screen + Night Wrapped ----
+function wrapFor(r, t, pp, rank) {
+  const mg = r.mg, spent = cost(mg.squad), out = [], name = id => esc(P(id)?.name || '?');
+  const mvp = r.rows[0]; if (mvp && mvp.pts > 0) out.push(['MVP', `${name(mvp.id)} · ${mvp.pts} pts`]);
+  const cap = r.rows.find(x => x.cap), alt = r.rows.filter(x => !x.cap).sort((a, b) => b.base - a.base)[0];
+  if (cap) out.push(['Captain call', alt && alt.base > cap.base ? `${name(cap.id)} gave ${cap.base * 2}. ${name(alt.id)} would have given ${alt.base * 2}` : cap.base > 0 ? `${name(cap.id)} was the right call: ${cap.base * 2} pts` : `${name(cap.id)} didn't score`]);
+  const val = r.rows.filter(x => x.pts > 0 && P(x.id)?.price > 0).sort((a, b) => b.pts / P(b.id).price - a.pts / P(a.id).price)[0];
+  if (val) out.push(['Best value', `${name(val.id)} · ${(val.pts / P(val.id).price).toFixed(1)} pts per £1m`]);
+  const flop = r.rows.filter(x => x.pts <= 0).sort((a, b) => P(b.id).price - P(a.id).price)[0];
+  const tt = leadStats().top[mg.id]; if (tt) out.push(['Time on top', dur(tt)]);
+  if (flop) out.push(['Flop', `${name(flop.id)} · ${m(P(flop.id).price)} for ${flop.pts} pts`]);
+  return `<div class="wcard" style="--c:${mc(mg)}"><div class="row" style="flex-wrap:nowrap">${av(mg, 'lg')}<div><b class="wrk">#${rank} of ${t.length}</b><h3 style="margin:0">${esc(mg.name)}</h3></div></div>
+    <div class="wbig">${r.total}<small> pts</small></div><span class="wsub">${spent > 0 && r.total > 0 ? `${(r.total / spent).toFixed(1)} pts per £1m spent` : ''}</span>
+    ${out.map(([k, v]) => `<div class="wl"><span>${k}</span><b>${v}</b></div>`).join('')}</div>`;
+}
+function ftHero(t, pp) {
+  const top = t[0]?.total || 0, wins = top > 0 ? t.filter(r => r.total === top) : [], st = hofStats(), w0 = wins[0]?.mg;
+  const second = t.find(r => r.total < top), streak = st?.champ && wins.some(r => norm(r.mg.name) === norm(st.champ.n)) ? st.champ.streak + 1 : 0;
+  const rec = st?.best && top > st.best.v;
+  const drafted = [...new Set(S.managers.flatMap(x => x.squad))].map(id => ({ id, v: pp[id] || 0, pr: P(id)?.price || 0 }));
+  const steal = drafted.filter(x => x.v > 0 && x.pr > 0).sort((a, b) => b.v / b.pr - a.v / a.pr)[0], flop = drafted.filter(x => x.v <= 0).sort((a, b) => b.pr - a.pr)[0], star = drafted.sort((a, b) => b.v - a.v)[0];
+  let k = 0, pv = null; const ranks = t.map((r, i) => { if (r.total !== pv) k = i + 1; pv = r.total; return k; });
+  return `<div class="card fthero" style="--c:${w0 ? mc(w0) : 'var(--pink)'}"><div class="kick">${ic('trophy')} Full time · ${hhmm(S.ftAt)}</div>
+    ${wins.length ? `<div class="row" style="justify-content:center">${wins.map(r => av(r.mg, 'xl')).join('')}</div><h1>${wins.map(r => esc(r.mg.name)).join(' & ')} ${wins.length > 1 ? 'share the title!' : 'wins!'}</h1>
+      <p>${top} pts${second ? ` · ${wins.length > 1 ? '' : `won by ${top - second.total}`}` : ''}${streak > 1 ? ` · <b>${streak} wins in a row!</b>` : st?.champ && !streak ? ` · ${esc(st.champ.n)} loses the crown` : ''}${rec ? ` · <b>new all-time record</b>` : ''}</p>` : '<h1>No winner tonight</h1><p>Nobody scored.</p>'}
+    ${(() => { const ls = leadStats(), k = Object.entries(ls.top).sort((a, b) => b[1] - a[1])[0]; return S.log.length ? `<p class="ftstats">Lead changed hands ${ls.changes} time${ls.changes === 1 ? '' : 's'}${k && M(k[0]) ? ` · ${esc(M(k[0]).name)} led for ${dur(k[1])}` : ''}</p>` : ''; })()}<div class="row" style="justify-content:center"><button class="pri" id="replay">${ic('play')}Replay the night</button><button id="ftshare">Copy the recap</button></div></div>
+  <h2>Night Wrapped</h2><p class="muted" style="margin-top:-6px">Swipe through everyone's night.</p>
+  <div class="wrapped">${t.map((r, i) => wrapFor(r, t, pp, ranks[i])).join('')}</div>
+  <div class="card awards">${[['Player of the night', star && star.v > 0 && `${esc(P(star.id).name)} · ${star.v} pts`, 'star'], ['Steal of the night', steal && `${esc(P(steal.id).name)} · ${m(steal.pr)} for ${steal.v} pts`, 'sparkles'], ['Flop of the night', flop && `${esc(P(flop.id).name)} · ${m(flop.pr)} for ${flop.v} pts`, 'trending-down']]
+      .filter(a => a[1]).map(([k, v, i]) => `<div class="moment"><span class="mi">${ic(i, 'fill')}</span><b>${k}</b><span class="muted">${v}</span></div>`).join('')}</div>
+  ${hofCard(true)}<h2>Final table</h2>`;
+}
+function recapText() {
+  const t = table(), pp = playerPts(), lines = [`Drafted · full time ${dShort(S.ftAt)}`];
+  let k = 0, pv = null; t.forEach((r, i) => { if (r.total !== pv) k = i + 1; pv = r.total; lines.push(`${k}. ${r.mg.name} ${r.total}${r.rows[0]?.pts > 0 ? ` (MVP ${P(r.rows[0].id)?.name} ${r.rows[0].pts})` : ''}`); });
+  const g = Object.entries(pp).sort((a, b) => b[1] - a[1])[0]; if (g && g[1] > 0) lines.push(`Player of the night: ${P(g[0])?.name} ${g[1]} pts`);
+  return lines.join('\n');
+}
+function ftAfter() {
+  fwPill(); emoPick(); setTimeout(flowAfter); setTimeout(draftAfter);
+  if (view === 'setup') { const h = hofCard(false); if (h) document.getElementById('app').insertAdjacentHTML('afterbegin', h); }
+}
+app.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.fw !== undefined) { const n = +b.dataset.fw; S.endAt = !n ? null : (S.endAt && S.endAt > Date.now() ? S.endAt : Date.now()) + n * 60000; save(); render(); sfx('swoosh'); if (S.endAt) toast(`Final whistle at ${hhmm(S.endAt)}`); return; }
+  if (b.id === 'fulltime') return ask(`<h3>Blow the final whistle?</h3><p>Scoring locks, the winner is crowned and the night goes into the Hall of Fame. You can reopen scoring if you need to.</p>`, 'Full time', () => {
+    if (S.phase !== 'live' || S.ft) return; S.ft = true; S.ftAt = Date.now(); S.nightId ||= uid(); closeSheet(); hofRecord(); save(); go('table'); sfx('horn'); buzz([300, 100, 300]);
+    setTimeout(() => { sfx('crown'); cannons({ particleCount: 160 }); anim(document.querySelector('.fthero'), 'tada'); }, RM() ? 0 : 900); });
+  if (b.id === 'reopen') return ask(`<h3>Reopen scoring?</h3><p>Tonight comes out of the Hall of Fame until you blow full time again.</p>`, 'Reopen', () => { S.ft = false; hofUnrecord(); save(); render(); toast('Scoring is open again'); });
+  if (b.id === 'hofclear') return ask(`<h3>Clear the Hall of Fame?</h3><p>Every saved night, record and streak on this phone is wiped.</p>`, 'Clear', () => { hofPut({ nights: [] }); render(); toast('Hall of Fame cleared'); });
+  if (b.id === 'ftshare') { const txt = recapText(); navigator.clipboard?.writeText(txt).then(() => toast('Recap copied. Paste it in the group chat!'), () => showText(txt)) ?? showText(txt); }
+});
+/* ---------- Motion (motiondivision/motion, MIT) springs, shadcn-style drawer + toast gestures, Magic UI effects ----------
+   All of it is decoration: if Motion has not loaded, or motion is reduced, things still work without the springs. */
+const MO = () => !RM() && window.Motion?.animate ? window.Motion : null;
+function springTo(el, to, done) {
+  const mo = MO();
+  if (mo) { const a = mo.animate(el, to, { type: 'spring', stiffness: 520, damping: 38 }); if (done) a.then ? a.then(done) : (a.finished?.then(done)); return; }
+  el.style.transition = 'transform .25s ease, opacity .25s ease'; Object.entries(to).forEach(([k, v]) => { if (k === 'y') el.style.transform = `translateY(${v}px)`; if (k === 'x') el.style.transform = `translateX(${v}px)`; if (k === 'opacity') el.style.opacity = v; });
+  if (done) setTimeout(done, 260);
+}
+// shadcn/ui Drawer (vaul) pattern: pull the event sheet down from the top to close it
+function dragSheet(sh, bg) {
+  let y0 = null, t0 = 0, dy = 0, on = false;
+  const move = y => { dy = Math.max(0, y - y0); sh.style.transform = `translateY(${dy}px)`; bg.style.opacity = String(Math.max(0, 1 - dy / sh.offsetHeight)); };
+  const end = () => { if (!on) { y0 = null; return; } on = false; y0 = null; const v = dy / Math.max(1, performance.now() - t0);
+    if (dy > sh.offsetHeight * .28 || v > .6) { sfx('swoosh'); springTo(sh, { y: sh.offsetHeight + 40 }, closeSheet); }
+    else { springTo(sh, { y: 0 }); bg.style.opacity = ''; } dy = 0; };
+  sh.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; t0 = performance.now(); on = false; }, { passive: true });
+  sh.addEventListener('touchmove', e => { if (y0 === null) return; const d = e.touches[0].clientY - y0;
+    if (!on && d > 8 && sh.scrollTop <= 0) { on = true; sh.style.animation = 'none'; y0 += 8; }
+    if (on) { e.preventDefault(); move(e.touches[0].clientY); } }, { passive: false });
+  sh.addEventListener('touchend', end); sh.addEventListener('touchcancel', end);
+  // mouse: drag by the handle
+  const g = sh.querySelector('.grab') || sh; g.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; y0 = e.clientY; t0 = performance.now(); on = true; sh.style.animation = 'none';
+    const mm = ev => move(ev.clientY), up = () => { removeEventListener('pointermove', mm); removeEventListener('pointerup', up); end(); };
+    addEventListener('pointermove', mm); addEventListener('pointerup', up); });
+  sh.addEventListener('click', e => { if (dy > 8) e.stopPropagation(); }, true);
+}
+// Sonner pattern: swipe a toast sideways to dismiss it
+function swipeToast(d) {
+  let x0 = null, dx = 0;
+  d.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; x0 = e.clientX; d.setPointerCapture?.(e.pointerId); d.style.animation = 'none'; });
+  d.addEventListener('pointermove', e => { if (x0 === null) return; dx = e.clientX - x0; d.style.transform = `translateX(${dx}px)`; d.style.opacity = String(1 - Math.min(1, Math.abs(dx) / 220)); });
+  const up = () => { if (x0 === null) return; x0 = null; if (Math.abs(dx) > 70) springTo(d, { x: Math.sign(dx) * 420, opacity: 0 }, () => d.remove()); else springTo(d, { x: 0, opacity: 1 }); dx = 0; };
+  d.addEventListener('pointerup', up); d.addEventListener('pointercancel', up);
+}
+// Magic UI Sparkles Text
+const STAR = c => `<svg viewBox="0 0 21 21" aria-hidden="true"><path fill="${c}" d="M9.82531 0.843845C10.0553 0.215178 10.9446 0.215178 11.1746 0.843845L11.8618 2.72026C12.4006 4.19229 12.3916 6.39157 13.5 7.5C14.6084 8.60843 16.8077 8.59935 18.2797 9.13822L20.1561 9.82534C20.7858 10.0553 20.7858 10.9447 20.1561 11.1747L18.2797 11.8618C16.8077 12.4007 14.6084 12.3916 13.5 13.5C12.3916 14.6084 12.4006 16.8077 11.8618 18.2798L11.1746 20.1562C10.9446 20.7858 10.0553 20.7858 9.82531 20.1562L9.13819 18.2798C8.59932 16.8077 8.60843 14.6084 7.5 13.5C6.39157 12.3916 4.19225 12.4007 2.72023 11.8618L0.843814 11.1747C0.215148 10.9447 0.215148 10.0553 0.843814 9.82534L2.72023 9.13822C4.19225 8.59935 6.39157 8.60843 7.5 7.5C8.60843 6.39157 8.59932 4.19229 9.13819 2.72026L9.82531 0.843845Z"/></svg>`;
+function sparkle(el) {
+  if (!el || RM() || el.querySelector('.spk')) return;
+  const w = document.createElement('span'); w.className = 'spk'; while (el.firstChild) w.append(el.firstChild); el.append(w);
+  const place = s => { s.style.left = Math.random() * 100 + '%'; s.style.top = Math.random() * 100 + '%'; s.style.setProperty('--s', 9 + Math.random() * 8 + 'px'); s.style.translate = '-50% -50%'; };
+  for (let i = 0; i < 7; i++) { w.insertAdjacentHTML('beforeend', STAR(['#00e5ff', '#ff2fb3', '#ffffff', '#8a7dff'][i % 4])); const s = w.lastElementChild; place(s); s.style.animationDelay = (-Math.random() * 1.4) + 's'; s.addEventListener('animationiteration', () => place(s)); }
+}
+const beam = el => { if (el && !el.querySelector(':scope > .beam, :scope > summary > .beam')) (el.querySelector(':scope > summary') || el).insertAdjacentHTML('beforeend', '<span class="beam" aria-hidden="true"><i></i><i></i></span>'); };
+function fx2(entered) {
+  if (view !== 'table') return;
+  beam(document.querySelector('#board .card.first')); beam(document.querySelector('.fthero'));
+  sparkle(document.querySelector('.fthero h1'));
+  // Magic UI Animated List, driven by Motion springs: moments and Wrapped cards drop in one after another
+  const mo = MO(); if (!mo || !entered) return;
+  const els = [...document.querySelectorAll('.wcard, .awards .moment, .card .moment')]; if (!els.length) return;
+  try { mo.animate(els, { opacity: [0, 1], y: [24, 0], scale: [.9, 1] }, { delay: mo.stagger(.07, { startDelay: .25 }), type: 'spring', bounce: .45, duration: .7 }); } catch {}
+}
+/* ---------- Round 3: Again chips, emoji avatars, lead stats and the Replay the night race ---------- */
+// one tap to log a recent guest + event again (repeats are common at a party)
+function againRow() {
+  if (S.phase !== 'live' || S.ft) return ''; const seen = new Set(), out = [];
+  for (const l of S.log.slice().reverse()) { const ev = S.events.find(e => e.name === l.ev), k = l.pid + '|' + l.ev;
+    if (!ev || !P(l.pid) || seen.has(k)) continue; seen.add(k); out.push([l.pid, ev]); if (out.length >= 4) break; }
+  return out.length ? `<div class="again" aria-label="Log again"><b>Again</b>${out.map(([pid, ev]) => `<button data-again="${pid}|${ev.id}">${gav(P(pid), 'sm')}${esc(P(pid).name)} · ${esc(ev.name)} <small>${ev.pts > 0 ? '+' : ''}${ev.pts}</small></button>`).join('')}</div>` : '';
+}
+// emoji avatars for managers
+const EMOS = ['😎', '🤠', '👑', '🦄', '🐐', '🔥', '🍕', '🍺', '🍸', '🎉', '💃', '🕺', '👻', '🤡', '🦁', '🐸', '🐙', '🦖', '🌶️', '💎', '🚀', '⚡', '🎯', '🍑'];
+function emoPick() {
+  if (view !== 'setup' && view !== 'draft') return;
+  document.querySelectorAll('select[data-link]').forEach(sel => { const it = sel.closest('.item'), mg = M(sel.dataset.link); if (!it || !mg || it.querySelector('.emob')) return;
+    it.insertAdjacentHTML('afterbegin', `<button class="emob" data-emo="${mg.id}" aria-label="Choose an avatar for ${esc(mg.name)}">${av(mg)}</button>`); });
+}
+function emoModal(mg) {
+  let pick = mg.emo || '';
+  ask(`<h3>${esc(mg.name)}'s avatar</h3><div class="emogrid">${['', ...EMOS].map(e => `<button data-e="${e}" class="${e === pick ? 'on' : ''}" aria-label="${e || 'Initials'}">${e || esc(ini(mg.name))}</button>`).join('')}</div>`, 'Save', () => { mg.emo = pick || undefined; save(); render(); sfx('pick'); }, false);
+  const md = document.querySelector('#layer .modal:last-child');
+  md.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { pick = b.dataset.e; md.querySelectorAll('[data-e]').forEach(x => x.classList.toggle('on', x === b)); sfx('tick', 9); });
+}
+// snapshots of the table after every logged event, for lead stats and the replay
+function snaps() {
+  const key = S.log.length + ':' + (S.log[S.log.length - 1]?.id || '') + ':' + (S.picks || []).length;
+  if (U.snapKey === key) return U.snaps;
+  const out = []; for (let i = 0; i <= S.log.length; i++) { const t = table(S.log.slice(0, i)); out.push(Object.fromEntries(t.map(r => [r.mg.id, r.total]))); }
+  U.snapKey = key; return U.snaps = out;
+}
+const soleLead = s => { const e = Object.entries(s).sort((a, b) => b[1] - a[1]); return e.length && e[0][1] > 0 && (e.length < 2 || e[0][1] > e[1][1]) ? e[0][0] : null; };
+function leadStats() {
+  const sn = snaps(), top = {}; let changes = 0, prev = null;
+  for (let i = 1; i < sn.length; i++) { const ld = soleLead(sn[i]); if (ld && prev && ld !== prev) changes++; if (ld) prev = ld;
+    const until = i < S.log.length ? S.log[i].t : (S.ftAt || Date.now()); if (ld) top[ld] = (top[ld] || 0) + Math.max(0, until - S.log[i - 1].t); }
+  return { changes, top };
+}
+const dur = ms => { const mi = Math.round(ms / 60000); return mi >= 60 ? `${Math.floor(mi / 60)}h ${String(mi % 60).padStart(2, '0')}m` : `${mi} min`; };
+function replay() {
+  const sn = snaps(), n = sn.length; if (n < 2) return toast('Nothing to replay yet');
+  const ids = S.managers.map(x => x.id), RH = 44, max = Math.max(1, ...sn.map(s => Math.max(...Object.values(s))));
+  const l = document.getElementById('layer'), d = document.createElement('div'); d.className = 'modal';
+  d.innerHTML = `<div class="card" style="max-width:520px;max-height:calc(100dvh - 40px);overflow:auto"><h2>Replay the night</h2><p class="racecap muted" id="rcap">Kickoff</p>
+    <div class="race" style="height:${ids.length * RH}px">${ids.map(id => `<div class="rr" data-r="${id}" style="--c:${mc(M(id))}">${av(M(id), 'sm')}<span class="rn">${esc(M(id).name)}</span><span class="bar"></span><span class="rv">0</span></div>`).join('')}</div>
+    <div class="row" style="justify-content:flex-end"><button data-a="skip">Skip to the end</button><button class="pri" data-a="close">Close</button></div></div>`;
+  l.append(d); let i = 0, timer = null, lastLead = null;
+  const show = k => { const s = sn[k], order = [...ids].sort((a, b) => s[b] - s[a] || ids.indexOf(a) - ids.indexOf(b));
+    order.forEach((id, r) => { const row = d.querySelector(`[data-r="${id}"]`); row.style.top = r * RH + 'px'; row.querySelector('.bar').style.width = `calc(${Math.max(0, s[id]) / max} * (100% - 150px))`; row.querySelector('.rv').textContent = s[id]; });
+    const cap = d.querySelector('#rcap'), lg = S.log[k - 1], ld = soleLead(s);
+    if (lg) { cap.textContent = `${hhmm(lg.t)} · ${P(lg.pid)?.name || '?'} · ${lg.ev}`; cap.className = 'racecap muted'; }
+    if (ld && ld !== lastLead && k > 0) { if (lastLead) { cap.textContent = `Lead change! ${M(ld).name} goes top`; cap.className = 'racecap lead'; sfx('whoosh'); } lastLead = ld; } };
+  const stop = () => { clearTimeout(timer); timer = null; };
+  const step = () => { if (!d.isConnected) return stop(); show(i); if (i >= n - 1) { stop(); const w = soleLead(sn[n - 1]); d.querySelector('#rcap').textContent = w ? `Full time: ${M(w).name} wins!` : 'Full time'; sfx('crown'); party(); return; }
+    sfx('tick', 9); i++; timer = setTimeout(step, Math.max(70, Math.min(450, 11000 / n))); };
+  d.addEventListener('click', e => { const a = e.target.closest('button')?.dataset.a; if (a === 'close' || e.target === d) { stop(); d.remove(); } if (a === 'skip') { stop(); i = n - 1; step(); } });
+  if (RM()) { i = n - 1; step(); } else { show(0); timer = setTimeout(step, 600); }
+}
+app.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.again) { const [pid, eid] = b.dataset.again.split('|'), ev = E(eid); if (P(pid) && ev) award(pid, ev); return; }
+  if (b.dataset.emo) { const mg = M(b.dataset.emo); if (mg) emoModal(mg); return; }
+  if (b.id === 'replay') return replay();
+});
+// Midnight Club: recolour the confetti too (canvas-confetti loads async, so wrap it once it arrives)
+(function neonConfetti() {
+  const MAP = { '#ff2e88': '#ff2fb3', '#ffd400': '#00e5ff', '#2236ff': '#8a7dff', '#111111': '#a64dff', '#ff7a00': '#ff8a3d' };
+  const wrap = () => { const c = window.confetti; if (!c || c.__neon) return !!c; const w = (o = {}) => c({ ...o, colors: o.colors && o.colors.map(x => MAP[String(x).toLowerCase()] || x) }); w.__neon = true; Object.assign(w, c); window.confetti = w; return true; };
+  if (!wrap()) { const t = setInterval(() => wrap() && clearInterval(t), 300); setTimeout(() => clearInterval(t), 20000); }
+})();
+// remove a manager at any point (to fix a mistake); confirm once the game is under way
+function removeM(id) {
+  const mg = M(id); if (!mg) return;
+  const drafting = S.phase === 'draft' && S.draft && (S.draft.n || S.draft.deadline || S.draft.capFor);
+  const doIt = () => {
+    const idx = S.managers.indexOf(mg); S.managers = S.managers.filter(x => x.id !== id); S.picks = (S.picks || []).filter(p => p.mid !== id);
+    if (S.draft) { S.draft.order = (S.draft.order || []).filter(x => x !== id);
+      if (S.draft.mode === 'random' && typeof randRounds === 'function') S.draft.rounds = randRounds(S.draft.order);
+      if (S.phase === 'draft' && (S.draft.n || S.draft.deadline || S.draft.capFor)) { S.managers.forEach(x => Object.assign(x, { squad: [], captain: null, locked: false })); Object.assign(S.draft, { n: 0, deadline: null, capFor: null }); } }
+    if (S.phase === 'reveal' && idx < (S.shown || 0)) S.shown--;
+    U.drafter = null; save(); render(); sfx('undo'); toast(`${mg.name} removed`); };
+  if (S.phase === 'setup') return doIt();
+  ask(`<h3>Remove ${esc(mg.name)}?</h3><p>${S.phase === 'draft' ? drafting ? 'Their picks go back on the board and <b>the draft restarts from pick 1</b> for everyone, in the same order.' : 'They come out of the draft order.' : 'Their squad leaves the game and the table. Points already logged for guests stay in the event log.'}</p>`, 'Remove', doIt);
+}
+/* ---------- Seamless flow: always show the next step, explain the game once, point at whatever blocks progress ---------- */
+const needLink = () => typeof unlinked === 'function' ? unlinked() : [];
+function nextStep() {
+  const ph = S.phase, v = view;
+  if (ph === 'setup') {
+    if (S.managers.length < 2) return v === 'setup' ? null : { t: 'Finish setup', s: 'Add at least 2 managers', b: 'Go to setup', go: 'setup' };
+    const nl = needLink();
+    if (nl.length) return { t: `Link ${nl.map(x => x.name).join(', ')} to the guest list`, s: "So nobody can draft themselves. Pick 'Not on the guest list' if they aren't on it.", b: 'Show me', go: 'setup', fn: 'link' };
+    return { t: 'Ready to draft!', s: `${S.managers.length} managers · ${S.players.length} guests`, b: 'Start the draft', go: 'setup', fn: 'start' };
+  }
+  if (ph === 'draft') { if (v === 'draft') return null; const up = onClock();
+    return up ? { t: `Draft: ${up.name} is on the clock`, s: S.draft.capFor ? 'Choosing a captain' : 'Pass them the phone', b: 'Go to draft', go: 'draft' } : { t: 'Draft complete!', s: 'Every squad is in', b: 'Go to kickoff', go: 'kickoff' }; }
+  if (ph === 'reveal') return v === 'kickoff' ? null : { t: 'Kickoff: squads are being revealed', s: `${S.shown || 0} of ${S.managers.length} shown`, b: 'Go to kickoff', go: 'kickoff' };
+  if (ph === 'live' && !S.ft) { const over = S.endAt && S.endAt <= Date.now();
+    if (v === 'commish' && !over) return null; if (v === 'commish') return null;
+    return over ? { t: "Time's up!", s: 'Log the last ones, then blow full time', b: 'Full time', go: 'commish' } : { t: 'The game is live', s: 'Something happened? Log it', b: 'Log points', go: 'commish' }; }
+  if (ph === 'live' && S.ft && v !== 'table') return { t: 'Full time!', s: 'Winner, Night Wrapped and the replay', b: 'See results', go: 'table' };
+  return null;
+}
+function flowAfter() {
+  const a = document.getElementById('app'); if (!a) return; a.querySelectorAll(':scope > .next, :scope > .intro').forEach(x => x.remove());
+  // point at managers who still need linking
+  const nl = new Set(needLink().map(x => x.id)); a.querySelectorAll('select[data-link]').forEach(s => s.classList.toggle('need', nl.has(s.dataset.link)));
+  const n = nextStep();
+  if (n) a.insertAdjacentHTML('afterbegin', `<div class="card next" role="status">${ic(S.phase === 'live' ? 'zap' : S.phase === 'setup' ? 'sparkles' : 'rocket')}<span><b>${esc(n.t)}</b><small>${esc(n.s)}</small></span><button class="pri" data-next="${n.go}" data-fn="${n.fn || ''}">${esc(n.b)}</button></div>`);
+  if (S.phase === 'setup' && view === 'setup' && !localStorage.getItem('pfl-intro'))
+    a.insertAdjacentHTML('afterbegin', `<div class="card intro"><h2>How it works</h2><ol>
+      <li><b>Add managers</b>: everyone who wants to play. Every guest at the party has a price.</li>
+      <li><b>Draft</b>: take turns picking 5 guests on a £20m budget. Picked guests are off the board. Your captain scores double.</li>
+      <li><b>Kickoff</b>: squads stay secret until the big reveal.</li>
+      <li><b>Live</b>: the commissioner logs the drama, the table updates live, and full time crowns the winner.</li></ol>
+      <button class="pri" id="introok">Got it</button></div>`);
+}
+app.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'introok') { try { localStorage.setItem('pfl-intro', '1'); } catch {} sfx('pick'); b.closest('.intro')?.remove(); return; }
+  if (b.dataset.next !== undefined) { const fn = b.dataset.fn, act = () => {
+      if (fn === 'start') document.getElementById('startdraft')?.click();
+      if (fn === 'link') { const s = document.querySelector('select.need'); s?.scrollIntoView({ block: 'center', behavior: RM() ? 'auto' : 'smooth' }); setTimeout(() => s?.focus(), RM() ? 0 : 350); }
+      if (b.dataset.next === 'commish' && S.endAt && S.endAt <= Date.now()) setTimeout(() => document.getElementById('fulltime')?.scrollIntoView({ block: 'center' }), 50); };
+    if (view !== b.dataset.next) { go(b.dataset.next); setTimeout(act, 60); } else act(); }
+});
+/* ---------- Ideas from big draft apps: shortlist (Sleeper/ESPN queue), on deck, auto-draft for absent managers,
+   max-per-pick budget helper (salary-cap apps), draft grades with steal & reach (ESPN/Yahoo recaps) ---------- */
+// best guest for a manager: their shortlist first (in starred order), then the priciest they can afford
+function bestFor(mg) {
+  const ok = S.players.filter(p => !why(mg, p.id)), ids = new Set(ok.map(p => p.id));
+  const st = (mg.short || []).filter(id => ids.has(id)).map(P);
+  const rest = ok.filter(p => !st.includes(p)).sort((a, b) => b.price - a.price || a.name.localeCompare(b.name));
+  // pace the budget: leave enough for the remaining picks even if other managers grab the cheap guests first
+  const own = owned(), me = selfId(mg), need = SQUAD - mg.squad.length - 1, left = tenths(BUDGET) - tenths(cost(mg.squad));
+  const others = Math.max(0, seq().length - S.draft.n - (SQUAD - mg.squad.length));
+  const safe = p => { const c = S.players.filter(x => x.id !== p.id && x.id !== me && !own.has(x.id)).map(x => tenths(x.price)).sort((x, y) => x - y);
+    const from = Math.min(others, Math.max(0, c.length - need)); return left - tenths(p.price) >= c.slice(from, from + need).reduce((x, y) => x + y, 0); };
+  const i = rest.findIndex(safe); if (i > 0) rest.unshift(...rest.splice(i, 1));
+  return [...st, ...rest];
+}
+const ordn = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
+// auto-draft engine: someone who stepped away gets picks (and a captain) made for them
+let autoT = 0;
+setInterval(() => {
+  if (S.phase !== 'draft' || !S.draft) return; const up = onClock();
+  if (!up || !up.auto || U.drafter === up.id || document.querySelector('.modal')) { autoT = 0; return; }
+  if (!autoT) { autoT = Date.now() + 1400; return; } if (Date.now() < autoT) return; autoT = 0;
+  if (S.draft.capFor === up.id) { const c = [...up.squad].sort((a, b) => P(b).price - P(a).price)[0];
+    Object.assign(up, { captain: c, locked: true }); S.draft.capFor = null; save(); render(); sfx('crown'); return toast(`🤖 ${up.name}'s captain is set`); }
+  const pool = bestFor(up); if (!pool.length) { up.auto = false; save(); render(); return toast(`No guest fits ${up.name}'s budget. Auto-draft is off.`); }
+  doPick(up, pool[0].id); render(); sfx('pick'); buzz(30); toast(`🤖 Auto-drafted for ${up.name}`);
+}, 400);
+function dReport() {
+  if (S.phase !== 'live' || !S.draft?.order?.length || S.managers.some(x => (x.squad || []).length !== SQUAD)) return null;
+  const cnt = {}, L = []; seq().forEach((id, k) => { const r = cnt[id] = (cnt[id] || 0); cnt[id]++; const mg = M(id); if (mg && mg.squad[r] != null) L.push({ id: mg.squad[r], k: k + 1, mg }); });
+  if (L.length !== S.managers.length * SQUAD) return null;
+  L.forEach(x => { const pr = P(x.id).price; x.rank = L.filter(o => P(o.id).price > pr).length + (L.filter(o => P(o.id).price === pr).length + 1) / 2; x.v = x.k - x.rank; });
+  const nm = S.managers.length, G = [[.5, 'A+'], [.25, 'A'], [.08, 'A-'], [-.08, 'B+'], [-.3, 'B'], [-.7, 'B-'], [-1e9, 'C+']];
+  const rows = S.managers.map(mg => { const mine = L.filter(x => x.mg === mg), avg = mine.reduce((a, x) => a + x.v, 0) / mine.length / nm;
+    return { mg, avg, g: G.find(([t]) => avg >= t)[1], best: [...mine].sort((a, b) => b.v - a.v)[0] }; }).sort((a, b) => b.avg - a.avg);
+  const steal = [...L].sort((a, b) => b.v - a.v)[0], reach = [...L].sort((a, b) => a.v - b.v)[0];
+  return { rows, steal: steal.v > 0 ? steal : null, reach: reach.v < 0 ? reach : null };
+}
+function dReportHTML(open) {
+  const r = dReport(); if (!r) return '';
+  const pn = x => `${esc(P(x.id).name)} <span class="muted">(pick ${x.k}, ${m(P(x.id).price)})</span>`;
+  return `<details class="card drep" ${open ? 'open' : ''}><summary>📋 Draft report card</summary>
+    <p class="muted" style="margin:6px 0 10px">Graded on value: pricey guests grabbed late beat cheap guests grabbed early.</p>
+    <div class="list">${r.rows.map(x => `<div class="item">${av(x.mg)}<span class="n"><b>${esc(x.mg.name)}</b><small>Best pick: ${esc(P(x.best.id).name)}, pick ${x.best.k}</small></span><span class="gr ${x.g[0] === 'B' && x.g !== 'B+' || x.g[0] === 'C' ? 'lo' : ''}">${x.g}</span></div>`).join('')}</div>
+    ${r.steal ? `<div class="callout">💎 <b>Steal of the draft:</b> ${pn(r.steal)}, the ${ordn(Math.round(r.steal.rank))} priciest guest taken. Nicked by ${esc(r.steal.mg.name)}.</div>` : ''}
+    ${r.reach ? `<div class="callout">🙈 <b>Biggest reach:</b> ${pn(r.reach)}, only the ${ordn(Math.round(r.reach.rank))} priciest. ${esc(r.reach.mg.name)} couldn't wait.</div>` : ''}
+  </details>`;
+}
+function draftAfter() {
+  const a = document.getElementById('app'); if (!a) return;
+  if (S.phase === 'draft' && view === 'draft') {
+    const up = onClock(), s = seq(), d = S.draft;
+    const pickScr = a.querySelector('#dsearch'), lobby = a.querySelector('.oncard');
+    if (lobby && !pickScr && up && !lobby.querySelector('.ondeck')) {
+      const nx = d.capFor ? s[d.n] : s[d.n + 1], nd = nx && M(nx);
+      if (nd && nd !== up) lobby.querySelector('#myturn')?.insertAdjacentHTML('beforebegin', `<p class="ondeck">On deck: <b>${esc(nd.name)}</b>, get ready</p>`);
+      if (!up.auto) lobby.insertAdjacentHTML('beforeend', `<div><button class="autob" id="autoon">🤖 ${esc(up.name)} not here? Auto-draft for them</button></div>`);
+      else lobby.insertAdjacentHTML('beforeend', `<p class="ondeck">🤖 Auto-drafting for ${esc(up.name)}…</p>`);
+      const auto = S.managers.filter(x => x.auto);
+      if (auto.length) lobby.insertAdjacentHTML('afterend', `<div class="card autocard"><h3>Auto-drafting</h3><div class="list">${auto.map(x => `<div class="item">${av(x)}<b>${esc(x.name)}</b><button data-autooff="${x.id}">They're back</button></div>`).join('')}</div></div>`);
+    }
+    if (pickScr && up && !d.capFor) {
+      const mg = up; mg.short = mg.short || [];
+      const bar = a.querySelector('.budget .bar');
+      if (bar && !a.querySelector('.maxp')) { const own = owned(), me = selfId(mg), need = SQUAD - mg.squad.length - 1, left = tenths(BUDGET) - tenths(cost(mg.squad));
+        const cheap = S.players.filter(x => x.id !== me && !own.has(x.id)).map(x => tenths(x.price)).sort((x, y) => x - y), keep = cheap.slice(0, need).reduce((x, y) => x + y, 0);
+        bar.insertAdjacentHTML('afterend', `<div class="maxp">Max this pick <b>${m(Math.max(0, left - keep) / 10)}</b>${need ? ` · keeps enough for your last ${need}` : ' · last pick, spend it all'}</div>`); }
+      const list = a.querySelector('.board .list'); if (!list) return;
+      list.querySelectorAll('.item').forEach(it => {
+        if (it.classList.contains('gone') || it.querySelector('.stb')) return;
+        const b = it.querySelector('[data-draft]'), nm = it.querySelector('.n')?.textContent;
+        const p = b ? S.players.find(x => String(x.id) === b.dataset.draft) : S.players.find(x => x.name === nm);
+        if (!p) return; const on = mg.short.includes(p.id);
+        it.dataset.pid = p.id; it.classList.toggle('starred', on);
+        it.querySelector('.n').insertAdjacentHTML('beforebegin', `<button class="stb ${on ? 'on' : ''}" data-star="${p.id}" aria-pressed="${on}" aria-label="${on ? 'Remove from' : 'Add to'} shortlist: ${esc(p.name)}">${on ? '★' : '☆'}</button>`);
+      });
+      mg.short.slice().reverse().forEach(id => { const it = [...list.children].find(x => x.dataset.pid === String(id)); if (it) list.prepend(it); });
+    }
+  }
+  if (S.phase === 'live' && (view === 'kickoff' || view === 'table') && !a.querySelector('.drep')) a.insertAdjacentHTML('beforeend', dReportHTML(view === 'kickoff'));
+}
+app.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.star) { const up = onClock(); if (!up) return; const p = S.players.find(x => String(x.id) === b.dataset.star); if (!p) return;
+    up.short = up.short || []; const i = up.short.indexOf(p.id); i < 0 ? up.short.push(p.id) : up.short.splice(i, 1); save(); sfx('pick'); buzz(15);
+    const keep = scrollY; render(); scrollTo(0, keep);
+    if (i < 0 && up.short.length === 1) toast('Starred! If the clock runs out you get your top star.'); return; }
+  if (b.id === 'autoon') { const up = onClock(); if (!up) return;
+    return ask(`<h3>Auto-draft for ${esc(up.name)}?</h3><p>Their picks get made for them: their starred guests first, then the priciest guest that still leaves budget for the rest, and the priciest pick becomes captain. Turn it off any time when they're back.</p>`, 'Auto-draft', () => { up.auto = true; save(); render(); }, false); }
+  if (b.dataset.autooff) { const x = S.managers.find(y => String(y.id) === b.dataset.autooff); if (x) { x.auto = false; save(); render(); toast(`${x.name} is back in control`); } }
+});
+// paste a whole guest list at once: "Name 5.5, Name 4.0, ..." (commas or new lines)
+app.addEventListener('click', e => {
+  const b = e.target.closest('#pastelist'); if (!b || S.phase !== 'setup') return;
+  ask(`<h3>Paste a guest list</h3><p class="muted">One guest per line or separated by commas, each with a price, like <b>Sam 4.5, Alex 3.0</b>. This replaces the current guest list.</p><textarea id="glist" placeholder="Sam 4.5, Alex 3.0"></textarea>`, 'Use this list', md => {
+    const out = md.querySelector('#glist').value.split(/[,\n]+/).map(t => t.trim()).filter(Boolean).map(t => { const i = t.lastIndexOf(' '), pr = parseFloat(t.slice(i + 1)); return i > 0 && pr >= 0 ? { id: uid(), name: t.slice(0, i).trim(), price: pr } : null; });
+    if (!out.length || out.some(x => !x)) { toast('Each guest needs a name and a price, like Sam 4.5'); return false; }
+    S.players = out; S.managers.forEach(x => { if (x.selfId !== 'none') x.selfId = null; }); save(); render(); toast(`${out.length} guests loaded`); }, false);
+});
+function closeSheet() { U.sheet = null; document.querySelectorAll('.sheet,.sheetbg').forEach(x => x.remove()); }
+addEventListener('keydown', e => { if (e.key === 'Escape' && U.sheet) closeSheet(); });
+function showText(txt) { ask(`<h3>Copy this</h3><textarea readonly>${esc(txt)}</textarea>`, 'Done', () => {}, false); }
+
+setSnd();
+if (location.hash.slice(1) !== view) history.replaceState(null, '', '#' + view);
+render();
+}
+</script>
+<!-- catdad/canvas-confetti (ISC), inorganik/countUp.js (MIT), tsparticles/tsparticles slim (MIT) -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/countup.js@2.10.1/dist/countUp.umd.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/@tsparticles/slim@4.6.0/tsparticles.slim.bundle.min.js" async></script>
+<!-- motiondivision/motion (MIT) -->
+<script src="https://cdn.jsdelivr.net/npm/motion@12.43.0/dist/motion.js" async></script>
+</body>
+</html>
